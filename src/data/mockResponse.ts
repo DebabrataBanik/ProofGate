@@ -1,0 +1,77 @@
+import type { ExplanationLanguage, TutorResponse } from "../types/tutor";
+
+export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
+  const isHinglish = lang === "hinglish";
+
+  return {
+    conceptName: "Binary Search Boundaries",
+    misconceptionTitle: isHinglish
+      ? "Loop last element check karne se pehle hi ruk raha hai"
+      : "Loop exits one step too early when left meets right",
+    problematicSnippet: "while (left < right) {",
+    explanation: isHinglish
+      ? "Jab array mein sirf ek hi element bachta hai, tab left aur right dono same index par hote hain. Tumhara loop sirf tab tak chalta hai jab left chhota ho right se, isliye woh aakhiri element kabhi check hi nahi hota."
+      : "When the search space shrinks down to a single remaining element, left and right point to the exact same index. Because your loop stops as soon as left equals right, that final element is never checked.",
+    proofGate: [
+      {
+        id: "q1",
+        type: "dry-run",
+        question: isHinglish
+          ? "Array [2, 5, 9] aur target = 9 ke liye, jab loop exit hota hai tab left aur right ki values kya hoti hain?"
+          : "For array [2, 5, 9] and target = 9, what are left and right right when your loop exits?",
+        options: [
+          "left = 0, right = 2",
+          "left = 2, right = 2",
+          "left = 1, right = 2",
+          "left = 3, right = 2",
+        ],
+        correctIndex: 1,
+        hint: isHinglish
+          ? "First iteration mein mid = 1 (value 5) aayega, jo 9 se chhota hai. Ab left update hoga."
+          : "On iteration 1, mid = 1 (value 5 < 9), so left moves to mid + 1.",
+        wrongFeedback: isHinglish
+          ? "Dobara trace karo: mid = 1 par nums[1] = 5 hai, toh left = 1 + 1 = 2 ban jayega."
+          : "Trace iteration 1 again: nums[1] is 5, which is less than 9, so left becomes 2.",
+      },
+      {
+        id: "q2",
+        type: "fix",
+        question: isHinglish
+          ? "Kaunsi loop condition ensure karegi ki last single element bhi check ho?"
+          : "Which loop condition guarantees the final single element is checked?",
+        options: [
+          "while (left <= right)",
+          "while (left < right - 1)",
+          "while (left != right)",
+          "while (left > right)",
+        ],
+        correctIndex: 0,
+        hint: isHinglish
+          ? "Humein loop tab bhi chalana hai jab left aur right barabar hon."
+          : "We still need the loop body to run when left and right are equal.",
+        wrongFeedback: isHinglish
+          ? "Is condition mein bhi left == right wala case skip ho jayega."
+          : "That condition still skips the case where left equals right.",
+      },
+    ],
+    unlockedSolution: {
+      optimalCode: `public int search(int[] nums, int target) {
+    int left = 0;
+    int right = nums.length - 1;
+
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) return mid;
+        else if (nums[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`,
+      timeComplexity: "O(log n)",
+      spaceComplexity: "O(1)",
+      keyTakeaway: isHinglish
+        ? "Jab search space inclusive [left, right] ho, toh hamesha left <= right use karo."
+        : "When using an inclusive [left, right] search space, always loop while left <= right.",
+    },
+  };
+}
