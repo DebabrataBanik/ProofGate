@@ -201,30 +201,11 @@ export default function App() {
           )}
 
           {result && (
-            <div className="space-y-4">
-              <div className="rounded-lg border border-line bg-surface p-4">
-                <span className="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
-                  {result.conceptName}
-                </span>
-                <h2 className="mt-2 text-base font-semibold text-ink">
-                  {result.misconceptionTitle}
-                </h2>
-                <pre className="mt-3 overflow-x-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs text-ink">
-                  {result.problematicSnippet}
-                </pre>
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                  {result.explanation}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-edited-soft p-3 text-xs text-edited">
-                <ProofGate
-                  key={result.misconceptionTitle}
-                  result={result}
-                  onProven={(concept) => console.log("Proven:", concept)}
-                />
-              </div>
-            </div>
+            <ProofGate
+              key={result.misconceptionTitle}
+              result={result}
+              onProven={(concept) => console.log("Proven:", concept)}
+            />
           )}
         </section>
       </main>

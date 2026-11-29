@@ -12,6 +12,9 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
     explanation: isHinglish
       ? "Jab array mein sirf ek hi element bachta hai, tab left aur right dono same index par hote hain. Tumhara loop sirf tab tak chalta hai jab left chhota ho right se, isliye woh aakhiri element kabhi check hi nahi hota."
       : "When the search space shrinks down to a single remaining element, left and right point to the exact same index. Because your loop stops as soon as left equals right, that final element is never checked.",
+    debugWalkthrough: isHinglish
+      ? "Input: nums = [2, 5, 9], target = 9\nStep 1: left = 0, right = 2 → mid = 1 (nums[1] = 5 < 9) → left becomes 2.\nStep 2: Loop checks (left < right) → (2 < 2) is FALSE.\nResult: Loop exits and returns -1 even though 9 is sitting at index 2."
+      : "Input: nums = [2, 5, 9], target = 9\nStep 1: left = 0, right = 2 → mid = 1 (nums[1] = 5 < 9) → left becomes 2.\nStep 2: Loop checks (left < right) → (2 < 2) is FALSE.\nResult: Loop exits and returns -1 even though 9 is sitting at index 2.",
     proofGate: [
       {
         id: "q1",
