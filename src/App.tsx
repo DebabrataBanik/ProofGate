@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Sparkles, AlertCircle, Lock } from "lucide-react";
+import { Loader2, Sparkles, AlertCircle } from "lucide-react";
 import { PRESET_PROBLEMS } from "./data/presets";
 import { diagnoseCode } from "./lib/gemini";
 import type {
@@ -7,6 +7,7 @@ import type {
   ExplanationLanguage,
   TutorResponse,
 } from "./types/tutor";
+import { ProofGate } from "./components/Proofgate";
 
 const CODE_LANGUAGES: CodeLanguage[] = [
   "Java",
@@ -217,11 +218,11 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2 rounded-lg border border-line bg-edited-soft p-3 text-xs text-edited">
-                <Lock className="h-4 w-4 shrink-0" />
-                <span>
-                  Proof Gate loaded ({result.proofGate.length} questions) —
-                  interactive unlock UI coming next!
-                </span>
+                <ProofGate
+                  key={result.misconceptionTitle}
+                  result={result}
+                  onProven={(concept) => console.log("Proven:", concept)}
+                />
               </div>
             </div>
           )}
