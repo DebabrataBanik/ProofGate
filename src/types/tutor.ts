@@ -24,12 +24,24 @@ export interface ProofQuestion {
   wrongFeedback: string;
 }
 
+export interface DebugStep {
+  step: number;
+  state: string; // e.g. "left=0, right=2, mid=1"
+  action: string; // e.g. "nums[1] is 5 < 9, so left moves to 2"
+  isBugPoint: boolean; // true on the exact step where the bug happens
+}
+
+export interface DebugWalkthrough {
+  sampleInput: string; // e.g. "nums = [2, 5, 9], target = 9"
+  steps: DebugStep[];
+}
+
 export interface TutorResponse {
   conceptName: string; // e.g. "Binary Search Loop Boundary"
   misconceptionTitle: string; // Short headline of the exact bug
   problematicSnippet: string; // The specific buggy line/condition from user's code
   explanation: string; // 3-4 sentence explanation (NO full code solution!)
-  debugWalkthrough: string;
+  debugWalkthrough: DebugWalkthrough;
   proofGate: ProofQuestion[]; // Exactly 2 verification questions
   unlockedSolution: {
     optimalCode: string;

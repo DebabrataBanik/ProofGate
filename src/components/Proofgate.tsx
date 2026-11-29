@@ -145,9 +145,46 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
               </button>
 
               {showDebug && (
-                <pre className="mt-2 whitespace-pre-wrap rounded-md border border-line bg-canvas p-3 font-mono text-xs leading-relaxed text-ink">
-                  {result.debugWalkthrough}
-                </pre>
+                <div className="mt-3 space-y-2">
+                  <div className="rounded-md bg-canvas px-3 py-1.5 font-mono text-xs text-ink">
+                    <span className="text-ink-muted">Failing input: </span>
+                    {result.debugWalkthrough.sampleInput}
+                  </div>
+
+                  <div className="overflow-x-auto rounded-md border border-line">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-line bg-canvas text-ink-muted">
+                        <tr>
+                          <th className="px-2.5 py-1.5 font-medium">#</th>
+                          <th className="px-2.5 py-1.5 font-medium">State</th>
+                          <th className="px-2.5 py-1.5 font-medium">
+                            What Happens
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {result.debugWalkthrough.steps.map((row) => (
+                          <tr
+                            key={row.step}
+                            className={
+                              row.isBugPoint
+                                ? "bg-danger-soft/60 text-danger"
+                                : "bg-surface text-ink"
+                            }
+                          >
+                            <td className="px-2.5 py-2 font-mono font-medium">
+                              {row.step}
+                            </td>
+                            <td className="px-2.5 py-2 font-mono">
+                              {row.state}
+                            </td>
+                            <td className="px-2.5 py-2">{row.action}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               )}
             </div>
           </div>

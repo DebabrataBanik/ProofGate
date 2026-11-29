@@ -33,9 +33,43 @@ const tutorJsonSchema = {
         "A clear 3-4 sentence explanation of WHY the logic fails. NEVER include the corrected full code here.",
     },
     debugWalkthrough: {
-      type: "string",
+      type: "object",
       description:
-        "A short, step-by-step dry run on a tiny failing input (2-4 elements) showing variable values at each step until the bug triggers. NEVER include the corrected code here.",
+        "A compact step-by-step dry run on a tiny failing input (2-4 elements) showing variable values until the bug triggers. NEVER include the corrected code.",
+      properties: {
+        sampleInput: {
+          type: "string",
+          description:
+            'Tiny concrete failing input, e.g. "nums = [2, 5, 9], target = 9".',
+        },
+        steps: {
+          type: "array",
+          description: "3 to 5 concise trace rows leading up to the bug.",
+          items: {
+            type: "object",
+            properties: {
+              step: { type: "integer", description: "1-based step number." },
+              state: {
+                type: "string",
+                description:
+                  'Key variable values at this step, e.g. "left=0, right=2, mid=1".',
+              },
+              action: {
+                type: "string",
+                description:
+                  "Short 1-line description of what the code does on this step.",
+              },
+              isBugPoint: {
+                type: "boolean",
+                description:
+                  "Set to true ONLY on the step where the logic breaks.",
+              },
+            },
+            required: ["step", "state", "action", "isBugPoint"],
+          },
+        },
+      },
+      required: ["sampleInput", "steps"],
     },
     proofGate: {
       type: "array",

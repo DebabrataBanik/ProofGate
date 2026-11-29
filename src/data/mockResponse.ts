@@ -12,9 +12,35 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
     explanation: isHinglish
       ? "Jab array mein sirf ek hi element bachta hai, tab left aur right dono same index par hote hain. Tumhara loop sirf tab tak chalta hai jab left chhota ho right se, isliye woh aakhiri element kabhi check hi nahi hota."
       : "When the search space shrinks down to a single remaining element, left and right point to the exact same index. Because your loop stops as soon as left equals right, that final element is never checked.",
-    debugWalkthrough: isHinglish
-      ? "Input: nums = [2, 5, 9], target = 9\nStep 1: left = 0, right = 2 → mid = 1 (nums[1] = 5 < 9) → left becomes 2.\nStep 2: Loop checks (left < right) → (2 < 2) is FALSE.\nResult: Loop exits and returns -1 even though 9 is sitting at index 2."
-      : "Input: nums = [2, 5, 9], target = 9\nStep 1: left = 0, right = 2 → mid = 1 (nums[1] = 5 < 9) → left becomes 2.\nStep 2: Loop checks (left < right) → (2 < 2) is FALSE.\nResult: Loop exits and returns -1 even though 9 is sitting at index 2.",
+    debugWalkthrough: {
+      sampleInput: "nums = [2, 5, 9], target = 9",
+      steps: [
+        {
+          step: 1,
+          state: "left = 0, right = 2, mid = 1",
+          action: isHinglish
+            ? "nums[1] = 5 hai jo 9 se chhota hai, toh left = mid + 1 (2) ban gaya."
+            : "nums[1] is 5 (< 9), so left moves to mid + 1 (2).",
+          isBugPoint: false,
+        },
+        {
+          step: 2,
+          state: "left = 2, right = 2",
+          action: isHinglish
+            ? "Loop condition (left < right) → (2 < 2) FALSE ho gayi!"
+            : "Loop check (left < right) → (2 < 2) evaluates to FALSE.",
+          isBugPoint: true,
+        },
+        {
+          step: 3,
+          state: "return -1",
+          action: isHinglish
+            ? "Loop exit ho gaya aur -1 return hua, jabki 9 index 2 par hai."
+            : "Loop exits and returns -1 even though 9 is at index 2.",
+          isBugPoint: false,
+        },
+      ],
+    },
     proofGate: [
       {
         id: "q1",
