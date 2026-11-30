@@ -56,5 +56,6 @@ export interface ProvenConcept {
   id: string;
   conceptName: string;
   codeLanguage: CodeLanguage;
+  tier: "clean" | "guided";
   provenAt: string; // ISO date string
 }

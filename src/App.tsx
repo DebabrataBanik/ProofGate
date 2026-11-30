@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { Loader2, Sparkles, AlertCircle, Award, X } from "lucide-react";
 import { PRESET_PROBLEMS } from "./data/presets";
 import { diagnoseCode } from "./lib/gemini";
 import type {
   CodeLanguage,
   ExplanationLanguage,
   TutorResponse,
+  ProvenConcept,
 } from "./types/tutor";
 import { ProofGate } from "./components/Proofgate";
 
@@ -29,6 +30,31 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TutorResponse | null>(null);
+
+  const STORAGE_KEY = "proofgate_proven_v1";
+
+  const [provenList, setProvenList] = useState<ProvenConcept[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as ProvenConcept[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showDrawer, setShowDrawer] = useState(false);
+
+  const handleProven = (conceptName: string, tier: "clean" | "guided") => {
+    const newEntry: ProvenConcept = {
+      id: crypto.randomUUID(),
+      conceptName,
+      codeLanguage,
+      tier,
+      provenAt: new Date().toISOString(),
+    };
+    const updated = [newEntry, ...provenList];
+    setProvenList(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  };
 
   const handleLoadPreset = (presetId: string) => {
     const preset = PRESET_PROBLEMS.find((p) => p.id === presetId);
@@ -78,6 +104,15 @@ export default function App() {
               Socratic Code &amp; DSA Tutor
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowDrawer((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+          >
+            <Award className="h-3.5 w-3.5 text-approved" />
+            Proven ({provenList.length})
+          </button>
 
           {/* English / Hinglish Toggle */}
           <div className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1 text-sm">
@@ -204,10 +239,64 @@ export default function App() {
             <ProofGate
               key={result.misconceptionTitle}
               result={result}
-              onProven={(concept) => console.log("Proven:", concept)}
+              onProven={handleProven}
             />
           )}
         </section>
+        {showDrawer && (
+          <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+            <div className="flex h-full w-full max-w-sm flex-col border-l border-line bg-page p-5">
+              <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                <h2 className="text-sm font-semibold text-ink">
+                  Proven Concepts ({provenList.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowDrawer(false)}
+                  className="text-ink-muted hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {provenList.length === 0 ? (
+                <p className="text-xs text-ink-muted">
+                  Pass a Proof Gate to log your first mastered concept here.
+                </p>
+              ) : (
+                <ul className="flex-1 space-y-2 overflow-y-auto">
+                  {provenList.map((item) => (
+                    <li
+                      key={item.id}
+                      className="rounded-lg border border-line bg-surface p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-ink">
+                          {item.conceptName}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                            item.tier === "clean"
+                              ? "bg-approved-soft text-approved"
+                              : "bg-edited-soft text-edited"
+                          }`}
+                        >
+                          {item.tier === "clean" ? "Clean Pass" : "Guided"}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex justify-between text-ink-muted">
+                        <span>{item.codeLanguage}</span>
+                        <span>
+                          {new Date(item.provenAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

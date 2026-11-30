@@ -16,7 +16,7 @@ import type { TutorResponse } from "../types/tutor";
 
 interface ProofGateProps {
   result: TutorResponse;
-  onProven: (conceptName: string) => void;
+  onProven: (conceptName: string, tier: "clean" | "guided") => void;
 }
 
 export function ProofGate({ result, onProven }: ProofGateProps) {
@@ -26,6 +26,8 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [hasNotified, setHasNotified] = useState(false);
+  const [strikes, setStrikes] = useState<Record<string, number>>({});
+  const [totalMistakes, setTotalMistakes] = useState(0);
   const [showAnalogy, setShowAnalogy] = useState(false);
 
   const totalQuestions = result.proofGate.length;
@@ -36,15 +38,30 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
   );
 
   const handleSelect = (questionId: string, optionIdx: number) => {
+    const question = result.proofGate.find((q) => q.id === questionId);
+    if (!question) return;
+
+    const isRight = optionIdx === question.correctIndex;
     const nextSelected = { ...selected, [questionId]: optionIdx };
     setSelected(nextSelected);
+
+    if (!isRight) {
+      setTotalMistakes((m) => m + 1);
+      setStrikes((prev) => ({
+        ...prev,
+        [questionId]: (prev[questionId] ?? 0) + 1,
+      }));
+      return;
+    }
 
     const allPassed = result.proofGate.every(
       (q) => nextSelected[q.id] === q.correctIndex,
     );
     if (allPassed && !hasNotified) {
       setHasNotified(true);
-      onProven(result.conceptName);
+      const usedAnyHint = Object.values(showHint).some(Boolean);
+      const tier = totalMistakes === 0 && !usedAnyHint ? "clean" : "guided";
+      onProven(result.conceptName, tier);
     }
   };
 
@@ -64,6 +81,10 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
     ? currentPicked === currentQuestion.correctIndex
     : false;
   const isCurrentWrong = currentPicked !== undefined && !isCurrentCorrect;
+  const currentStrikes = currentQuestion
+    ? (strikes[currentQuestion.id] ?? 0)
+    : 0;
+  const isLockedOut = currentStrikes >= 2 && !isCurrentCorrect;
 
   return (
     <div className="flex h-full flex-col justify-between space-y-5">
@@ -265,6 +286,7 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
                     type="button"
                     onClick={() => handleSelect(currentQuestion.id, optIdx)}
                     className={`flex w-full items-center justify-between rounded-md border px-3 py-2.5 text-left text-xs transition ${style}`}
+                    disabled={isLockedOut}
                   >
                     <span className="font-mono">{opt}</span>
                     {isPicked && isCurrentCorrect && (
@@ -282,6 +304,32 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
               <p className="mt-3 text-xs text-danger">
                 {currentQuestion.wrongFeedback}
               </p>
+            )}
+
+            {isLockedOut && (
+              <div className="mt-3 flex items-center justify-between rounded-md border border-edited/40 bg-edited-soft px-3 py-2 text-xs text-edited">
+                <span>
+                  2 wrong guesses — review the trace table before retrying.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStrikes((prev) => ({
+                      ...prev,
+                      [currentQuestion.id]: 0,
+                    }));
+                    setSelected((prev) => {
+                      const copy = { ...prev };
+                      delete copy[currentQuestion.id];
+                      return copy;
+                    });
+                    setStep(0);
+                  }}
+                  className="ml-2 shrink-0 rounded bg-accent px-2.5 py-1 font-medium text-white hover:bg-accent-strong"
+                >
+                  Review Diagnosis
+                </button>
+              </div>
             )}
           </div>
         )}
