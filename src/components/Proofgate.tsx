@@ -10,6 +10,7 @@ import {
   Lock,
   Unlock,
   XCircle,
+  Lightbulb,
 } from "lucide-react";
 import type { TutorResponse } from "../types/tutor";
 
@@ -25,6 +26,7 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [hasNotified, setHasNotified] = useState(false);
+  const [showAnalogy, setShowAnalogy] = useState(false);
 
   const totalQuestions = result.proofGate.length;
   const solutionStep = totalQuestions + 1;
@@ -123,6 +125,33 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
             <p className="text-sm leading-relaxed text-ink-muted">
               {result.explanation}
             </p>
+
+            {/* Collapsible Real-World Analogy */}
+            <div className="border-t border-line pt-3">
+              <button
+                type="button"
+                onClick={() => setShowAnalogy((prev) => !prev)}
+                className="flex w-full items-center justify-between text-xs font-medium text-edited hover:opacity-80"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5" />
+                  {showAnalogy
+                    ? "Hide real-world analogy"
+                    : "Still confused? View real-world analogy"}
+                </span>
+                {showAnalogy ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </button>
+
+              {showAnalogy && (
+                <p className="mt-2 rounded-md border border-edited/30 bg-edited-soft/60 p-3 text-xs leading-relaxed text-ink">
+                  {result.analogyExplanation}
+                </p>
+              )}
+            </div>
 
             {/* Collapsible Debug Walkthrough */}
             <div className="border-t border-line pt-3">

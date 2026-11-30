@@ -12,6 +12,9 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
     explanation: isHinglish
       ? "Jab array mein sirf ek hi element bachta hai, tab left aur right dono same index par hote hain. Tumhara loop sirf tab tak chalta hai jab left chhota ho right se, isliye woh aakhiri element kabhi check hi nahi hota."
       : "When the search space shrinks down to a single remaining element, left and right point to the exact same index. Because your loop stops as soon as left equals right, that final element is never checked.",
+    analogyExplanation: isHinglish
+      ? 'Socho tum ek book mein page dhoondh rahe ho aur tumne ek-ek karke saare pages hata diye jab tak sirf 1 page bacha. Tumhara rule bolta hai "agar 1 se zyada page bache hain tabhi check karo"—toh tum uss aakhiri page ko bina dekhe hi book band kar dete ho!'
+      : 'Imagine narrowing down a physical dictionary until only 1 page is left. Your rule says "only keep looking if there is more than 1 page left"—so you slam the book shut without ever checking that final page.',
     debugWalkthrough: {
       sampleInput: "nums = [2, 5, 9], target = 9",
       steps: [
