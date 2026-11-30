@@ -33,11 +33,12 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
   const totalQuestions = result.proofGate.length;
   const solutionStep = totalQuestions + 1;
 
-  const isUnlocked = result.proofGate.every(
-    (q) => selected[q.id] === q.correctIndex,
-  );
+  const isUnlocked =
+    hasNotified ||
+    result.proofGate.every((q) => selected[q.id] === q.correctIndex);
 
   const handleSelect = (questionId: string, optionIdx: number) => {
+    if (hasNotified) return;
     const question = result.proofGate.find((q) => q.id === questionId);
     if (!question) return;
 
