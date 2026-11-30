@@ -86,6 +86,8 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
     : 0;
   const isLockedOut = currentStrikes >= 2 && !isCurrentCorrect;
 
+  const isOptimal = result.status === "optimal";
+
   return (
     <div className="flex h-full flex-col justify-between space-y-5">
       {/* Stepper Header */}
@@ -129,10 +131,16 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
 
       {/* Step Content */}
       <div className="flex-1">
-        {/* STEP 0: Diagnosis + Collapsible Debug Walkthrough */}
+        {/* STEP 0: Diagnosis + Collapsible Analogy & Debug Walkthrough */}
         {step === 0 && (
           <div className="space-y-4 rounded-lg border border-line bg-surface p-4">
-            <span className="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+            <span
+              className={`inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium ${
+                isOptimal
+                  ? "bg-approved-soft text-approved"
+                  : "bg-accent-soft text-accent"
+              }`}
+            >
               {result.conceptName}
             </span>
             <h2 className="text-base font-semibold text-ink">
@@ -147,96 +155,102 @@ export function ProofGate({ result, onProven }: ProofGateProps) {
               {result.explanation}
             </p>
 
-            {/* Collapsible Real-World Analogy */}
-            <div className="border-t border-line pt-3">
-              <button
-                type="button"
-                onClick={() => setShowAnalogy((prev) => !prev)}
-                className="flex w-full items-center justify-between text-xs font-medium text-edited hover:opacity-80"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Lightbulb className="h-3.5 w-3.5" />
-                  {showAnalogy
-                    ? "Hide real-world analogy"
-                    : "Still confused? View real-world analogy"}
-                </span>
-                {showAnalogy ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </button>
+            {!isOptimal && (
+              <>
+                {/* Collapsible Real-World Analogy */}
+                <div className="border-t border-line pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowAnalogy((prev) => !prev)}
+                    className="flex w-full items-center justify-between text-xs font-medium text-edited hover:opacity-80"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      {showAnalogy
+                        ? "Hide real-world analogy"
+                        : "Still confused? View real-world analogy"}
+                    </span>
+                    {showAnalogy ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </button>
 
-              {showAnalogy && (
-                <p className="mt-2 rounded-md border border-edited/30 bg-edited-soft/60 p-3 text-xs leading-relaxed text-ink">
-                  {result.analogyExplanation}
-                </p>
-              )}
-            </div>
-
-            {/* Collapsible Debug Walkthrough */}
-            <div className="border-t border-line pt-3">
-              <button
-                type="button"
-                onClick={() => setShowDebug((prev) => !prev)}
-                className="flex w-full items-center justify-between text-xs font-medium text-accent hover:text-accent-strong"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Bug className="h-3.5 w-3.5" />
-                  {showDebug
-                    ? "Hide debug walkthrough"
-                    : "Show debug walkthrough"}
-                </span>
-                {showDebug ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </button>
-
-              {showDebug && (
-                <div className="mt-3 space-y-2">
-                  <div className="rounded-md bg-canvas px-3 py-1.5 font-mono text-xs text-ink">
-                    <span className="text-ink-muted">Failing input: </span>
-                    {result.debugWalkthrough.sampleInput}
-                  </div>
-
-                  <div className="overflow-x-auto rounded-md border border-line">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-line bg-canvas text-ink-muted">
-                        <tr>
-                          <th className="px-2.5 py-1.5 font-medium">#</th>
-                          <th className="px-2.5 py-1.5 font-medium">State</th>
-                          <th className="px-2.5 py-1.5 font-medium">
-                            What Happens
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-line">
-                        {result.debugWalkthrough.steps.map((row) => (
-                          <tr
-                            key={row.step}
-                            className={
-                              row.isBugPoint
-                                ? "bg-danger-soft/60 text-danger"
-                                : "bg-surface text-ink"
-                            }
-                          >
-                            <td className="px-2.5 py-2 font-mono font-medium">
-                              {row.step}
-                            </td>
-                            <td className="px-2.5 py-2 font-mono">
-                              {row.state}
-                            </td>
-                            <td className="px-2.5 py-2">{row.action}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  {showAnalogy && (
+                    <p className="mt-2 rounded-md border border-edited/30 bg-edited-soft/60 p-3 text-xs leading-relaxed text-ink">
+                      {result.analogyExplanation}
+                    </p>
+                  )}
                 </div>
-              )}
-            </div>
+
+                {/* Collapsible Debug Walkthrough */}
+                <div className="border-t border-line pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowDebug((prev) => !prev)}
+                    className="flex w-full items-center justify-between text-xs font-medium text-accent hover:text-accent-strong"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Bug className="h-3.5 w-3.5" />
+                      {showDebug
+                        ? "Hide debug walkthrough"
+                        : "Show debug walkthrough"}
+                    </span>
+                    {showDebug ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </button>
+
+                  {showDebug && (
+                    <div className="mt-3 space-y-2">
+                      <div className="rounded-md bg-canvas px-3 py-1.5 font-mono text-xs text-ink">
+                        <span className="text-ink-muted">Failing input: </span>
+                        {result.debugWalkthrough.sampleInput}
+                      </div>
+
+                      <div className="overflow-x-auto rounded-md border border-line">
+                        <table className="w-full text-left text-xs">
+                          <thead className="border-b border-line bg-canvas text-ink-muted">
+                            <tr>
+                              <th className="px-2.5 py-1.5 font-medium">#</th>
+                              <th className="px-2.5 py-1.5 font-medium">
+                                State
+                              </th>
+                              <th className="px-2.5 py-1.5 font-medium">
+                                What Happens
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-line">
+                            {result.debugWalkthrough.steps.map((row) => (
+                              <tr
+                                key={row.step}
+                                className={
+                                  row.isBugPoint
+                                    ? "bg-danger-soft/60 text-danger"
+                                    : "bg-surface text-ink"
+                                }
+                              >
+                                <td className="px-2.5 py-2 font-mono font-medium">
+                                  {row.step}
+                                </td>
+                                <td className="px-2.5 py-2 font-mono">
+                                  {row.state}
+                                </td>
+                                <td className="px-2.5 py-2">{row.action}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
 

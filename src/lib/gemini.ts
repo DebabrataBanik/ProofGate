@@ -12,6 +12,12 @@ const ai = new GoogleGenAI({ apiKey: apiKey ?? "" });
 const tutorJsonSchema = {
   type: "object",
   properties: {
+    status: {
+      type: "string",
+      enum: ["bug", "suboptimal", "optimal"],
+      description:
+        '"bug" if the code gives wrong output, has an off-by-one/overflow error, or fails edge cases. "suboptimal" ONLY if it is 100% functionally correct but has worse time/space complexity. "optimal" if it is both correct and optimal.',
+    },
     conceptName: {
       type: "string",
       description:
@@ -141,6 +147,7 @@ const tutorJsonSchema = {
     },
   },
   required: [
+    "status",
     "conceptName",
     "misconceptionTitle",
     "problematicSnippet",
@@ -161,13 +168,12 @@ function buildSystemInstruction(language: "english" | "hinglish"): string {
   return `
     ROLE: You are ProofGate, a strict but encouraging Socratic DSA tutor.
     CONTEXT: A learner is stuck on a coding problem and has shared their broken or suboptimal attempt.
-    TASK:
-    1. Diagnose the exact mental-model bug in their code.
-    2. Explain ONLY why their current logic fails.
-    3. Create a 2-question Proof Gate:
-      - Question 1 (type: "dry-run"): Make them trace a tiny concrete input (2-4 elements) through their broken code.
-      - Question 2 (type: "fix"): Make them pick the exact conceptual or 1-line fix.
-    4. Provide the clean optimal solution ONLY inside the "unlockedSolution" object.
+    TASK (FOLLOW THIS STRICT PRIORITY ORDER):
+    1. PRIORITY 1 — CORRECTNESS FIRST: Carefully trace the learner's code for functional bugs (off-by-one loops like <= vs <, integer/long overflow like 1<<b instead of 1L<<b, wrong return values, or edge-case crashes). If ANY functional bug exists, set status="bug" and diagnose ONLY that bug. Do NOT complain about time/space optimality when the code is broken.
+    2. PRIORITY 2 — OPTIMALITY: ONLY if the code is 100% functionally correct on all cases, check if a much better time/space complexity exists. If so, set status="suboptimal" and explain the bottleneck.
+    3. PRIORITY 3 — VERIFY: If the code is both correct and optimal, set status="optimal", praise them in "explanation", set "misconceptionTitle" to "No Bug Found — Ready to Verify", and make the 2 Proof Gate questions test edge cases and time/space complexity.
+    4. Create a 2-question Proof Gate (1 dry-run/edge-case trace, 1 conceptual/fix check).
+    5. Provide the clean optimal solution ONLY inside "unlockedSolution".
 
     CONSTRAINTS (ANTI-SPOILER GUARDRAILS):
     - NEVER write the corrected code or give away the final answer inside "misconceptionTitle", "explanation", "analogyExplanation", "debugWalkthrough", "hint", or "wrongFeedback".

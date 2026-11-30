@@ -36,7 +36,10 @@ export interface DebugWalkthrough {
   steps: DebugStep[];
 }
 
+export type DiagnosisStatus = "bug" | "suboptimal" | "optimal";
+
 export interface TutorResponse {
+  status: DiagnosisStatus;
   conceptName: string; // e.g. "Binary Search Loop Boundary"
   misconceptionTitle: string; // Short headline of the exact bug
   problematicSnippet: string; // The specific buggy line/condition from user's code

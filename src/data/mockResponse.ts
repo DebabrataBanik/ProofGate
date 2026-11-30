@@ -4,6 +4,7 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
   const isHinglish = lang === "hinglish";
 
   return {
+    status: "bug",
     conceptName: "Binary Search Boundaries",
     misconceptionTitle: isHinglish
       ? "Loop last element check karne se pehle hi ruk raha hai"
