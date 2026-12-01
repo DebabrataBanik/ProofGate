@@ -43,3 +43,13 @@ _Built for the Homingo Hackathon (Edition 01) - LLM Apps Track._
    ```bash
    npm run dev
    ```
+
+## v2 Roadmap & Future Enhancements
+
+Several improvements identified during MVP testing are scoped for post-hackathon iteration:
+
+- **Free-Text Written Explanations & Logic Prompts:** Upgrade the Proof Gate beyond MCQs to include open-ended trace walkthroughs and short logic-explanation prompts graded by a secondary Gemini evaluation turn.
+- **Interactive "Re-Trace with Custom Input":** Allow learners to supply their own failing test case to regenerate the step-by-step variable trace table on demand.
+- **Strict Forward-Only State Machine:** Enforce strict step gating across the stepper with a dedicated read-only review mode after unlocking.
+- **Related Practice & References:** Suggest 2–3 similar DSA problems and pattern references upon unlocking the solution so learners can immediately reinforce the concept.
+- **Adaptive Multi-Turn Follow-Up Chat:** Use the Gemini Interactions API (`store: true` with `previous_interaction_id`) for contextual follow-up Q&A on the learner's bug.
