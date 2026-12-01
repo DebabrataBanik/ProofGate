@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Sparkles, AlertCircle, Award, X } from "lucide-react";
+import { Loader2, Sparkles, Award, X } from "lucide-react";
 import { PRESET_PROBLEMS } from "./data/presets";
 import { diagnoseCode } from "./lib/gemini";
 import type {
@@ -9,6 +9,8 @@ import type {
   ProvenConcept,
 } from "./types/tutor";
 import { ProofGate } from "./components/Proofgate";
+import { ErrorCard } from "./components/ErrorCard";
+import { TutorError, classifyError } from "./lib/error";
 
 const CODE_LANGUAGES: CodeLanguage[] = [
   "Java",
@@ -28,7 +30,7 @@ export default function App() {
   const [userCode, setUserCode] = useState(PRESET_PROBLEMS[0].userCode);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<TutorError | null>(null);
   const [result, setResult] = useState<TutorResponse | null>(null);
 
   const STORAGE_KEY = "proofgate_proven_v1";
@@ -66,8 +68,7 @@ export default function App() {
     setError(null);
   };
 
-  const handleDiagnose = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runDiagnosis = async () => {
     if (!problemStatement.trim() || !userCode.trim()) return;
 
     setLoading(true);
@@ -83,14 +84,15 @@ export default function App() {
       });
       setResult(data);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong calling Gemini.",
-      );
+      setError(classifyError(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDiagnose = (e: React.FormEvent) => {
+    e.preventDefault();
+    void runDiagnosis();
   };
 
   return (
@@ -219,10 +221,11 @@ export default function App() {
         {/* Right Panel: Diagnosis & Proof Gate */}
         <section className="rounded-xl border border-line bg-page p-5">
           {error && (
-            <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{error}</p>
-            </div>
+            <ErrorCard
+              error={error}
+              onRetry={runDiagnosis}
+              retrying={loading}
+            />
           )}
 
           {!result && !loading && !error && (
