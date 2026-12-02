@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Loader2, Sparkles, Award, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Loader2, Sparkles, Award, X, Moon, Sun } from "lucide-react";
 import { PRESET_PROBLEMS } from "./data/presets";
 import { diagnoseCode } from "./lib/gemini";
 import type {
@@ -33,8 +33,21 @@ export default function App() {
   const [error, setError] = useState<TutorError | null>(null);
   const [result, setResult] = useState<TutorResponse | null>(null);
 
-  const STORAGE_KEY = "proofgate_proven_v1";
+  const THEME_KEY = "proofgate_theme_v1";
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  });
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
+
+  const STORAGE_KEY = "proofgate_proven_v1";
   const [provenList, setProvenList] = useState<ProvenConcept[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -112,36 +125,51 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">ProofGate</h1>
-            <p className="text-xs text-ink-muted">
-              Socratic Code &amp; DSA Tutor
-            </p>
+            <p className="text-xs text-ink-muted">Socratic Code & DSA Tutor</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowDrawer((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
-          >
-            <Award className="h-3.5 w-3.5 text-approved" />
-            Proven ({provenList.length})
-          </button>
+          <div className="flex item-center gap-3">
+            {/* Proven Drawer */}
+            <button
+              type="button"
+              onClick={() => setShowDrawer((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+            >
+              <Award className="h-3.5 w-3.5 text-approved" />
+              Proven ({provenList.length})
+            </button>
 
-          {/* English / Hinglish Toggle */}
-          <div className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1 text-sm">
-            {(["english", "hinglish"] as const).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => setExplanationLang(lang)}
-                className={`rounded-md px-3 py-1 font-medium capitalize transition ${
-                  explanationLang === lang
-                    ? "bg-accent text-white"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                {lang === "english" ? "Simple English" : "Hinglish"}
-              </button>
-            ))}
+            {/* Theme toggle */}
+            <button
+              type="button"
+              aria-label="Toggle color theme"
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              className="inline-flex items-center justify-center rounded-lg border border-line bg-surface px-2 text-ink-muted transition hover:border-accent hover:text-ink"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* English / Hinglish Toggle */}
+            <div className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1 text-sm">
+              {(["english", "hinglish"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setExplanationLang(lang)}
+                  className={`rounded-md px-3 py-1 font-medium capitalize transition ${
+                    explanationLang === lang
+                      ? "bg-accent text-white"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {lang === "english" ? "Simple English" : "Hinglish"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </header>
