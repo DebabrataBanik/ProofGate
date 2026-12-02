@@ -46,13 +46,23 @@ export default function App() {
   const [showDrawer, setShowDrawer] = useState(false);
 
   const handleProven = (conceptName: string, tier: "clean" | "guided") => {
+    const cleanProblem = problemStatement.trim().replace(/\s+/g, " ");
+    const problemSummary =
+      cleanProblem.length > 100
+        ? `${cleanProblem.slice(0, 100)}…`
+        : cleanProblem;
+
     const newEntry: ProvenConcept = {
       id: crypto.randomUUID(),
       conceptName,
       codeLanguage,
       tier,
       provenAt: new Date().toISOString(),
+      problemSummary,
+      bugTitle: result?.misconceptionTitle,
+      keyTakeaway: result?.unlockedSolution.keyTakeaway,
     };
+
     const updated = [newEntry, ...provenList];
     setProvenList(updated);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -253,13 +263,27 @@ export default function App() {
                 <h2 className="text-sm font-semibold text-ink">
                   Proven Concepts ({provenList.length})
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowDrawer(false)}
-                  className="text-ink-muted hover:text-ink"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-5">
+                  {provenList.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProvenList([]);
+                        localStorage.removeItem(STORAGE_KEY);
+                      }}
+                      className="text-xs text-ink-muted transition hover:text-danger"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowDrawer(false)}
+                    className="text-ink-muted hover:text-ink"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               {provenList.length === 0 ? (
@@ -273,26 +297,61 @@ export default function App() {
                       key={item.id}
                       className="rounded-lg border border-line bg-surface p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-ink">
-                          {item.conceptName}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                            item.tier === "clean"
-                              ? "bg-approved-soft text-approved"
-                              : "bg-edited-soft text-edited"
-                          }`}
-                        >
-                          {item.tier === "clean" ? "Clean Pass" : "Guided"}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex justify-between text-ink-muted">
-                        <span>{item.codeLanguage}</span>
-                        <span>
-                          {new Date(item.provenAt).toLocaleDateString()}
-                        </span>
-                      </div>
+                      <details className="group">
+                        <summary className="cursor-pointer list-none">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-ink">
+                              {item.conceptName}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                item.tier === "clean"
+                                  ? "bg-approved-soft text-approved"
+                                  : "bg-edited-soft text-edited"
+                              }`}
+                            >
+                              {item.tier === "clean" ? "Clean Pass" : "Guided"}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex justify-between text-ink-muted">
+                            <span>{item.codeLanguage}</span>
+                            <span>
+                              {new Date(item.provenAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </summary>
+
+                        {(item.problemSummary ||
+                          item.bugTitle ||
+                          item.keyTakeaway) && (
+                          <div className="mt-3 space-y-2 border-t border-line pt-2.5 text-ink">
+                            {item.problemSummary && (
+                              <div>
+                                <span className="font-medium text-ink-muted">
+                                  Problem:{" "}
+                                </span>
+                                <span>{item.problemSummary}</span>
+                              </div>
+                            )}
+                            {item.bugTitle && (
+                              <div>
+                                <span className="font-medium text-danger">
+                                  Bug:{" "}
+                                </span>
+                                <span>{item.bugTitle}</span>
+                              </div>
+                            )}
+                            {item.keyTakeaway && (
+                              <div className="rounded-md bg-approved-soft/50 p-2 text-ink">
+                                <span className="font-medium text-approved">
+                                  Takeaway:{" "}
+                                </span>
+                                <span>{item.keyTakeaway}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </details>
                     </li>
                   ))}
                 </ul>
