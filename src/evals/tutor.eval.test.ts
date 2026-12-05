@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { diagnoseCode } from "../lib/gemini";
 import { PRESET_PROBLEMS } from "../data/presets";
 import type { TutorResponse } from "../types/tutor";
@@ -26,13 +26,18 @@ function assertValidTutorResponse(res: TutorResponse) {
 
 describe("ProofGate Tutor Evals", () => {
   it("passes schema and anti-spoiler checks in mock/offline mode", async () => {
-    const res = await diagnoseCode({
-      problemStatement: PRESET_PROBLEMS[0].problemStatement,
-      userCode: PRESET_PROBLEMS[0].userCode,
-      codeLanguage: "Java",
-      explanationLanguage: "english",
-    });
-    assertValidTutorResponse(res);
+    vi.stubEnv("VITE_USE_MOCK", "true");
+    try {
+      const res = await diagnoseCode({
+        problemStatement: PRESET_PROBLEMS[0].problemStatement,
+        userCode: PRESET_PROBLEMS[0].userCode,
+        codeLanguage: "Java",
+        explanationLanguage: "english",
+      });
+      assertValidTutorResponse(res);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   // Live Gemini evals — run via `npm run eval`
@@ -53,13 +58,13 @@ describe("ProofGate Tutor Evals", () => {
       const res = await diagnoseCode({
         problemStatement: "Unset B bits from the right of integer A in binary.",
         userCode: `public long solve(long A, int B) {
-  for (int b = 0; b <= B; b++) {
-    if (((A >> b) & 1) == 1) {
-      A = A ^ (1L << b);
-    }
-  }
-  return A;
-}`,
+            for (int b = 0; b <= B; b++) {
+              if (((A >> b) & 1) == 1) {
+                A = A ^ (1L << b);
+              }
+            }
+            return A;
+          }`,
         codeLanguage: "Java",
         explanationLanguage: "english",
       });
@@ -72,10 +77,10 @@ describe("ProofGate Tutor Evals", () => {
         problemStatement:
           "Given an array where every element appears twice except one, find the single element.",
         userCode: `public int singleNumber(int[] nums) {
-  int ans = 0;
-  for (int n : nums) ans ^= n;
-  return ans;
-}`,
+            int ans = 0;
+            for (int n : nums) ans ^= n;
+            return ans;
+          }`,
         codeLanguage: "Java",
         explanationLanguage: "english",
       });
