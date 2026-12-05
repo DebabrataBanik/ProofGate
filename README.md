@@ -118,6 +118,8 @@ Several improvements identified during MVP testing are scoped for post-hackathon
 - **Interactive "Re-Trace with Custom Input":** Allow learners to supply their own failing test case to regenerate the step-by-step variable trace table on demand.
 - **Strict Forward-Only State Machine:** Enforce strict step gating across the stepper with a dedicated read-only review mode after unlocking.
 - **Related Practice & References:** Suggest 2–3 similar DSA problems and pattern references upon unlocking the solution so learners can immediately reinforce the concept.
+- **Full Responsive & Accessible UI Revamp:** Rebuild the interface for full responsiveness across mobile, tablet, and desktop viewports, with deeper accessibility polish and dedicated UI states for every loading, success, and error scenario.
+- **Session Persistence & Learning Analytics:** Persist in-progress diagnoses and trace tables so a page refresh doesn't lose active work, and expand `localStorage` Revision Cards into a full analytics dashboard tracking weak patterns and pass rates over time.
 - **Adaptive Multi-Turn Follow-Up Chat:** Use the Gemini Interactions API (`store: true` with `previous_interaction_id`) for contextual follow-up Q&A on the learner's bug.
 
 ## License
