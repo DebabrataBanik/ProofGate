@@ -214,6 +214,7 @@ export default function App() {
                   Your Stuck Code
                 </label>
                 <select
+                  aria-label="Code language"
                   value={codeLanguage}
                   onChange={(e) =>
                     setCodeLanguage(e.target.value as CodeLanguage)
