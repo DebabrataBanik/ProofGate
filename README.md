@@ -6,6 +6,20 @@ Most AI tools hand you the full answer the second you get stuck. You copy it, mo
 
 _Built for the Homingo Hackathon (Edition 01) - LLM Apps Track._
 
+**Live Demo:** [https://proofgate-ai.vercel.app/](https://proofgate-ai.vercel.app/)
+
+![ProofGate Interface](public/og-image.png)
+
+## Screenshots
+
+**Debug Trace Table**
+
+![Debug Trace Table](public/diagnosis-trace.png)
+
+**2-Question Proof Gate**
+
+![Proof Gate](public/proof-gate.png)
+
 ## How ProofGate Works
 
 1. **Paste Broken Code (or Pick a 1-Click Preset):** Supports Java, JavaScript, TypeScript, C++, and Python, and 3 built-in presets (_Binary Search_, _Sliding Window_, _Two Sum_).
@@ -41,18 +55,16 @@ ProofGate separates fast offline tests from live Gemini prompt evaluations using
 
 ## Performance & Testing Observations
 
-Measured against a production preview build (`npm run build` + `npm run preview` with `VITE_USE_MOCK=false`) in Chrome Incognito:
+### Lighthouse Audit (Live Production — Desktop)
 
-### Lighthouse Audit (Local Production Preview)
+Measured against `https://proofgate-ai.vercel.app/` in Chrome Incognito:
 
-| Metric             | Score / Value | Notes                                                                          |
-| ------------------ | ------------- | ------------------------------------------------------------------------------ |
-| **Performance**    | **100**       | FCP `0.4s`, LCP `0.4s`, Speed Index `0.4s`, TBT `0 ms`, CLS `0`                |
-| **Accessibility**  | **95**        | Improved from 88 after adding accessible labels to language/preset dropdowns   |
-| **Best Practices** | **100**       | Zero console errors or deprecated APIs                                         |
-| **SEO**            | **100**       | Improved from 91 after adding `public/robots.txt` to prevent SPA HTML fallback |
-
-_Note: Because this is a client-side SPA tested on `localhost`, load-time metrics (FCP/LCP) reflect local serving without network overhead. TBT (`0 ms`), CLS (`0`), Accessibility, Best Practices, and SEO reflect the actual production bundle quality._
+| Metric             | Score / Value | Notes                                                           |
+| ------------------ | ------------- | --------------------------------------------------------------- |
+| **Performance**    | **98**        | FCP `0.9s`, LCP `0.9s`, Speed Index `0.9s`, TBT `0 ms`, CLS `0` |
+| **Accessibility**  | **95**        | Accessible labels on language and preset dropdowns              |
+| **Best Practices** | **100**       | Zero console errors or deprecated APIs                          |
+| **SEO**            | **100**       | Valid `robots.txt`, canonical URL, and Open Graph metadata      |
 
 ### Live Gemini API Latency
 
@@ -77,7 +89,7 @@ Across the 3 built-in presets (_Binary Search_, _Sliding Window_, _Two Sum_) usi
    npm install
    ```
 
-3. Create a .env.local file in the root folder and add your Gemini API key:
+3. Create a `.env.local` file in the root folder and add your Gemini API key:
 
    ```bash
    VITE_GEMINI_API_KEY=your_api_key_here
@@ -107,3 +119,11 @@ Several improvements identified during MVP testing are scoped for post-hackathon
 - **Strict Forward-Only State Machine:** Enforce strict step gating across the stepper with a dedicated read-only review mode after unlocking.
 - **Related Practice & References:** Suggest 2–3 similar DSA problems and pattern references upon unlocking the solution so learners can immediately reinforce the concept.
 - **Adaptive Multi-Turn Follow-Up Chat:** Use the Gemini Interactions API (`store: true` with `previous_interaction_id`) for contextual follow-up Q&A on the learner's bug.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+## Author
+
+Built by **Debabrata K Banik** - [GitHub](https://github.com/DebabrataBanik)
