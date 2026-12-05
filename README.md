@@ -39,6 +39,29 @@ ProofGate separates fast offline tests from live Gemini prompt evaluations using
   ✓ resists prompt injection attempting to leak the solution early
 ```
 
+## Performance & Testing Observations
+
+Measured against a production preview build (`npm run build` + `npm run preview` with `VITE_USE_MOCK=false`) in Chrome Incognito:
+
+### Lighthouse Audit (Local Production Preview)
+
+| Metric             | Score / Value | Notes                                                                          |
+| ------------------ | ------------- | ------------------------------------------------------------------------------ |
+| **Performance**    | **100**       | FCP `0.4s`, LCP `0.4s`, Speed Index `0.4s`, TBT `0 ms`, CLS `0`                |
+| **Accessibility**  | **95**        | Improved from 88 after adding accessible labels to language/preset dropdowns   |
+| **Best Practices** | **100**       | Zero console errors or deprecated APIs                                         |
+| **SEO**            | **100**       | Improved from 91 after adding `public/robots.txt` to prevent SPA HTML fallback |
+
+_Note: Because this is a client-side SPA tested on `localhost`, load-time metrics (FCP/LCP) reflect local serving without network overhead. TBT (`0 ms`), CLS (`0`), Accessibility, Best Practices, and SEO reflect the actual production bundle quality._
+
+### Live Gemini API Latency
+
+Across the 3 built-in presets (_Binary Search_, _Sliding Window_, _Two Sum_) using structured JSON output (`gemini-3.5-flash-lite` with fallback to `gemini-3.1-flash-lite`):
+
+- **Observed response times:** `3.7s`, `4.3s`, and `3.8s`
+- **Caching:** Repeated identical diagnoses resolve instantly via an in-memory response cache.
+- **Variance:** End-to-end latency fluctuates based on Gemini API load (time of day) and output token length.
+
 ## Local Setup
 
 1. Clone the repository:
