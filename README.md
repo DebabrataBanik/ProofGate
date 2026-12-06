@@ -37,7 +37,7 @@ _Built for the Homingo Hackathon (Edition 01) - LLM Apps Track._
 
 ProofGate separates fast offline tests from live Gemini prompt evaluations using **Vitest**:
 
-- **`npm test`** — Runs offline/mock schema, anti-spoiler, and error-handling tests (0 API calls).
+- **`npm test`** — Runs offline/mock schema, anti-spoiler tests (0 API calls).
 - **`npm run eval`** — Runs live Gemini evaluations verifying:
   - Strict JSON schema adherence & 2-question Proof Gate structure
   - Correctness-first priority (catching off-by-one bugs over optimization)
