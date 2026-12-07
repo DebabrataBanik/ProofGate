@@ -20,6 +20,8 @@ const ERROR_ICONS: Record<TutorErrorCode, typeof AlertCircle> = {
   OVERLOADED: ServerCrash,
   NETWORK: WifiOff,
   AUTH: KeyRound,
+  MODEL_NOT_FOUND: ServerCrash,
+  BAD_REQUEST: AlertCircle,
   EMPTY_RESPONSE: AlertCircle,
   INVALID_RESPONSE: AlertCircle,
   UNKNOWN: AlertCircle,

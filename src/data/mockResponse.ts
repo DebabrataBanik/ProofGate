@@ -18,6 +18,8 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
       : 'Imagine narrowing down a physical dictionary until only 1 page is left. Your rule says "only keep looking if there is more than 1 page left"—so you slam the book shut without ever checking that final page.',
     debugWalkthrough: {
       sampleInput: "nums = [2, 5, 9], target = 9",
+      expectedOutput: "2",
+      actualOutput: "-1",
       steps: [
         {
           step: 1,
