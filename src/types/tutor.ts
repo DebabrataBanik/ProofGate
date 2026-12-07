@@ -33,10 +33,12 @@ export interface DebugStep {
 
 export interface DebugWalkthrough {
   sampleInput: string; // e.g. "nums = [2, 5, 9], target = 9"
+  expectedOutput: string;
+  actualOutput: string;
   steps: DebugStep[];
 }
 
-export type DiagnosisStatus = "bug" | "suboptimal" | "optimal";
+export type DiagnosisStatus = "bug" | "suboptimal" | "optimal" | "unverifiable";
 
 export interface TutorResponse {
   status: DiagnosisStatus;

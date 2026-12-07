@@ -3,11 +3,62 @@ import type { TutorResponse } from "../types/tutor";
 export const tutorJsonSchema = {
   type: "object",
   properties: {
+    // 1. TRACE FIRST so Gemini executes the code BEFORE writing the diagnosis
+    debugWalkthrough: {
+      type: "object",
+      description:
+        "A literal step-by-step dry run of the learner's EXACT code on the smallest failing input (2-5 elements/chars). NEVER include corrected code.",
+      properties: {
+        sampleInput: {
+          type: "string",
+          description:
+            'Smallest concrete input that exposes the issue (or tests an edge case if optimal)',
+        },
+        expectedOutput: {
+          type: "string",
+          description: "The correct output expected for sampleInput.",
+        },
+        actualOutput: {
+          type: "string",
+          description:
+            "The EXACT output produced by literally executing the learner's code on sampleInput.",
+        },
+        steps: {
+          type: "array",
+          description: "3 to 6 concise trace rows showing literal execution.",
+          items: {
+            type: "object",
+            properties: {
+              step: { type: "integer", description: "1-based step number." },
+              state: {
+                type: "string",
+                description:
+                  'Key variable values at this step, e.g. "i=1, freq=2, count=0".',
+              },
+              action: {
+                type: "string",
+                description:
+                  "Short 1-line description of what the learner's code literally executes here.",
+              },
+              isBugPoint: {
+                type: "boolean",
+                description:
+                  "Set to true ONLY on the exact step where behavior diverges from expected logic.",
+              },
+            },
+            required: ["step", "state", "action", "isBugPoint"],
+          },
+        },
+      },
+      required: ["sampleInput", "expectedOutput", "actualOutput", "steps"],
+    },
+
+    // 2. CLASSIFY AFTER TRACING
     status: {
       type: "string",
-      enum: ["bug", "suboptimal", "optimal"],
+      enum: ["bug", "suboptimal", "optimal", "unverifiable"],
       description:
-        '"bug" if the code gives wrong output, has an off-by-one/overflow error, or fails edge cases. "suboptimal" ONLY if it is 100% functionally correct but has worse time/space complexity. "optimal" if it is both correct and optimal.',
+        '"bug" if actualOutput differs from expectedOutput or core logic/approach fails. "suboptimal" ONLY if 100% functionally correct on all cases but slower/heavier than optimal. "optimal" if correct and optimal. "unverifiable" if code is incomplete or cannot be traced with 100% certainty.',
     },
     conceptName: {
       type: "string",
@@ -17,66 +68,29 @@ export const tutorJsonSchema = {
     misconceptionTitle: {
       type: "string",
       description:
-        "A punchy 1-line title describing the exact bug in the learner’s thinking.",
+        "A punchy 1-line title describing the core bug, approach flaw, bottleneck, or verification state.",
     },
     problematicSnippet: {
       type: "string",
       description:
-        "The exact 1-2 lines from the user’s code where the logic breaks.",
+        'The exact 1-3 lines from the learner’s code where logic breaks (without line numbers). If the entire approach is flawed or status is "optimal"/"unverifiable", return the core block or "Approach-level issue".',
     },
     explanation: {
       type: "string",
       description:
-        "A clear 3-4 sentence explanation of WHY the logic fails. NEVER include the corrected full code here.",
+        "Clear 2-4 sentence explanation referencing the learner's exact variable names and tying directly to sampleInput, expectedOutput, and actualOutput. NEVER include corrected code.",
     },
     analogyExplanation: {
       type: "string",
       description:
-        "A simple 2-3 sentence real-world analogy (ELI5) that explains the same bug without any coding jargon. NEVER include the corrected code.",
+        "A simple 2-3 sentence real-world analogy (ELI5) that explains the same flaw without coding jargon. NEVER include corrected code.",
     },
-    debugWalkthrough: {
-      type: "object",
-      description:
-        "A compact step-by-step dry run on a tiny failing input (2-4 elements) showing variable values until the bug triggers. NEVER include the corrected code.",
-      properties: {
-        sampleInput: {
-          type: "string",
-          description:
-            'Tiny concrete failing input, e.g. "nums = [2, 5, 9], target = 9".',
-        },
-        steps: {
-          type: "array",
-          description: "3 to 5 concise trace rows leading up to the bug.",
-          items: {
-            type: "object",
-            properties: {
-              step: { type: "integer", description: "1-based step number." },
-              state: {
-                type: "string",
-                description:
-                  'Key variable values at this step, e.g. "left=0, right=2, mid=1".',
-              },
-              action: {
-                type: "string",
-                description:
-                  "Short 1-line description of what the code does on this step.",
-              },
-              isBugPoint: {
-                type: "boolean",
-                description:
-                  "Set to true ONLY on the step where the logic breaks.",
-              },
-            },
-            required: ["step", "state", "action", "isBugPoint"],
-          },
-        },
-      },
-      required: ["sampleInput", "steps"],
-    },
+
+    // 3. PROOF GATE GROUNDED IN THE TRACE ABOVE
     proofGate: {
       type: "array",
       description:
-        "Exactly 2 multiple-choice verification questions (1 dry-run trace, 1 conceptual/1-line fix).",
+        "Exactly 2 multiple-choice verification questions. Question 1 (dry-run) MUST use the exact debugWalkthrough.sampleInput above, never invent a new untraced input. Question 2 (fix) must describe a fix that genuinely works in the learner's code.",
       items: {
         type: "object",
         properties: {
@@ -113,13 +127,14 @@ export const tutorJsonSchema = {
         ],
       },
     },
+
     unlockedSolution: {
       type: "object",
       properties: {
         optimalCode: {
           type: "string",
           description:
-            "Clean, optimal code in the user’s chosen programming language.",
+            "Clean, idiomatic optimal code in the user’s chosen programming language.",
         },
         timeComplexity: { type: "string", description: "e.g. O(log n)" },
         spaceComplexity: { type: "string", description: "e.g. O(1)" },
@@ -138,13 +153,13 @@ export const tutorJsonSchema = {
     },
   },
   required: [
+    "debugWalkthrough",
     "status",
     "conceptName",
     "misconceptionTitle",
     "problematicSnippet",
     "explanation",
     "analogyExplanation",
-    "debugWalkthrough",
     "proofGate",
     "unlockedSolution",
   ],
