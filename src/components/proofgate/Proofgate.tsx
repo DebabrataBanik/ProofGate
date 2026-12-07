@@ -12,7 +12,7 @@ interface ProofGateProps {
   onReset?: () => void;
 }
 
-export function ProofGate({ result, onProven, onReset }: ProofGateProps) {
+export function Proofgate({ result, onProven, onReset }: ProofGateProps) {
   // 0 = Diagnosis, 1..N = Proof Gate Questions, N+1 = Unlocked Solution
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<Record<string, number>>({});

@@ -12,6 +12,8 @@ interface ErrorCardProps {
   error: TutorError;
   onRetry: () => void;
   retrying?: boolean;
+  onLoadSample?: () => void;
+  sampleLabel?: string;
 }
 
 const ERROR_ICONS: Record<TutorErrorCode, typeof AlertCircle> = {
@@ -31,6 +33,8 @@ export function ErrorCard({
   error,
   onRetry,
   retrying = false,
+  onLoadSample,
+  sampleLabel,
 }: ErrorCardProps) {
   const Icon = ERROR_ICONS[error.code];
   const isWarningTone =
@@ -66,6 +70,15 @@ export function ErrorCard({
                 className={`h-3.5 w-3.5 ${retrying ? "animate-spin" : ""}`}
               />
               {retrying ? "Retrying..." : "Try Again"}
+            </button>
+          )}
+          {onLoadSample && (
+            <button
+              type="button"
+              onClick={onLoadSample}
+              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+            >
+              {sampleLabel ?? "View Sample Walkthrough"}
             </button>
           )}
         </div>

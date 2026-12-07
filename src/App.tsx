@@ -8,9 +8,10 @@ import type {
   TutorResponse,
   ProvenConcept,
 } from "./types/tutor";
-import { ProofGate } from "./components/proofgate/Proofgate";
+import { Proofgate } from "./components/proofgate/Proofgate";
 import { ErrorCard } from "./components/ErrorCard";
 import { TutorError, classifyError } from "./lib/error";
+import { getMockTutorResponse } from "./data/mockResponse";
 
 const CODE_LANGUAGES: CodeLanguage[] = [
   "Java",
@@ -56,6 +57,37 @@ export default function App() {
       return [];
     }
   });
+
+  const [isSample, setIsSample] = useState(false);
+
+  const samplePreset = PRESET_PROBLEMS[0];
+  const isSamplePreset =
+    problemStatement.trim() === samplePreset.problemStatement.trim() &&
+    userCode.trim() === samplePreset.userCode.trim();
+
+  const handleLoadPreset = (presetId: string) => {
+    const preset = PRESET_PROBLEMS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setCodeLanguage(preset.codeLanguage);
+    setProblemStatement(preset.problemStatement);
+    setUserCode(preset.userCode);
+    setResult(null);
+    setError(null);
+    setIsSample(false);
+  };
+
+  const handleLoadSample = () => {
+    // If user was on custom code or another preset, sync the left editor to match the sample
+    if (!isSamplePreset) {
+      setCodeLanguage(samplePreset.codeLanguage);
+      setProblemStatement(samplePreset.problemStatement);
+      setUserCode(samplePreset.userCode);
+    }
+    setError(null);
+    setIsSample(true);
+    setResult(getMockTutorResponse(explanationLang));
+  };
+
   const [showDrawer, setShowDrawer] = useState(false);
 
   const handleProven = (conceptName: string, tier: "clean" | "guided") => {
@@ -81,22 +113,13 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   };
 
-  const handleLoadPreset = (presetId: string) => {
-    const preset = PRESET_PROBLEMS.find((p) => p.id === presetId);
-    if (!preset) return;
-    setCodeLanguage(preset.codeLanguage);
-    setProblemStatement(preset.problemStatement);
-    setUserCode(preset.userCode);
-    setResult(null);
-    setError(null);
-  };
-
   const runDiagnosis = async () => {
     if (!problemStatement.trim() || !userCode.trim()) return;
 
     setLoading(true);
     setError(null);
     setResult(null);
+    setIsSample(false);
 
     try {
       const data = await diagnoseCode({
@@ -128,7 +151,7 @@ export default function App() {
             <p className="text-xs text-ink-muted">Socratic Code & DSA Tutor</p>
           </div>
 
-          <div className="flex item-center gap-3">
+          <div className="flex gap-3">
             {/* Proven Drawer */}
             <button
               type="button"
@@ -264,6 +287,12 @@ export default function App() {
               error={error}
               onRetry={runDiagnosis}
               retrying={loading}
+              onLoadSample={handleLoadSample}
+              sampleLabel={
+                isSamplePreset
+                  ? "View Sample Walkthrough"
+                  : `Load "${samplePreset.label}" Sample`
+              }
             />
           )}
 
@@ -278,13 +307,22 @@ export default function App() {
           )}
 
           {result && (
-            <ProofGate
-              key={result.misconceptionTitle}
-              result={result}
-              onProven={handleProven}
-            />
+            <div className="flex h-full flex-col space-y-3">
+              {isSample && (
+                <div className="rounded-md border border-edited/30 bg-edited-soft/50 px-3 py-1.5 text-xs text-edited">
+                  Viewing offline sample walkthrough (live Gemini API was
+                  unavailable).
+                </div>
+              )}
+              <Proofgate
+                key={`${result.status}-${result.misconceptionTitle}-${isSample}`}
+                result={result}
+                onProven={handleProven}
+              />
+            </div>
           )}
         </section>
+
         {showDrawer && (
           <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
             <div className="flex h-full w-full max-w-sm flex-col border-l border-line bg-page p-5">
