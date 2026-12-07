@@ -12,7 +12,6 @@ const FALLBACK_ELIGIBLE_CODES = new Set([
   "OVERLOADED",
   "RATE_LIMIT",
   "EMPTY_RESPONSE",
-  "INVALID_RESPONSE",
   "TIMEOUT",
 ]);
 
@@ -80,18 +79,21 @@ export async function diagnoseCode(req: TutorRequest): Promise<TutorResponse> {
   for (const model of MODEL_FALLBACK_CHAIN) {
     try {
       const interaction = await withTimeout(
-        ai.interactions.create({
-          model,
-          input: buildUserPrompt(req),
-          system_instruction: buildSystemInstruction(req.explanationLanguage),
-          generation_config: { temperature: 0.2 },
-          response_format: {
-            type: "text",
-            mime_type: "application/json",
-            schema: tutorJsonSchema,
+        ai.interactions.create(
+          {
+            model,
+            input: buildUserPrompt(req),
+            system_instruction: buildSystemInstruction(req.explanationLanguage),
+            generation_config: { temperature: 0.2 },
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema: tutorJsonSchema,
+            },
+            store: false,
           },
-          store: false,
-        }),
+          { maxRetries: 1 },
+        ),
         REQUEST_TIMEOUT_MS,
       );
 

@@ -12,7 +12,7 @@ export const tutorJsonSchema = {
         sampleInput: {
           type: "string",
           description:
-            'Smallest concrete input that exposes the issue (or tests an edge case if optimal)',
+            "Smallest concrete input that exposes the issue (or tests an edge case if optimal)",
         },
         expectedOutput: {
           type: "string",
@@ -168,14 +168,40 @@ export const tutorJsonSchema = {
 export function isValidTutorResponse(data: unknown): data is TutorResponse {
   if (!data || typeof data !== "object") return false;
   const d = data as Partial<TutorResponse>;
-  return (
-    (d.status === "bug" ||
-      d.status === "suboptimal" ||
-      d.status === "optimal") &&
-    typeof d.conceptName === "string" &&
-    typeof d.explanation === "string" &&
+
+  if (d.status === "unverifiable") {
+    return typeof d.explanation === "string" && d.explanation.trim().length > 0;
+  }
+
+  const isVerifiableStatus =
+    d.status === "bug" || d.status === "suboptimal" || d.status === "optimal";
+
+  const hasValidWalkthrough =
+    typeof d.debugWalkthrough?.sampleInput === "string" &&
+    typeof d.debugWalkthrough?.expectedOutput === "string" &&
+    typeof d.debugWalkthrough?.actualOutput === "string" &&
+    Array.isArray(d.debugWalkthrough?.steps);
+
+  const hasValidGate =
     Array.isArray(d.proofGate) &&
     d.proofGate.length > 0 &&
+    d.proofGate.every(
+      (q) =>
+        typeof q?.id === "string" &&
+        typeof q?.question === "string" &&
+        Array.isArray(q?.options) &&
+        q.options.length > 0 &&
+        typeof q?.correctIndex === "number" &&
+        q.correctIndex >= 0 &&
+        q.correctIndex < q.options.length,
+    );
+
+  return (
+    isVerifiableStatus &&
+    typeof d.conceptName === "string" &&
+    typeof d.explanation === "string" &&
+    hasValidWalkthrough &&
+    hasValidGate &&
     typeof d.unlockedSolution?.optimalCode === "string"
   );
 }
