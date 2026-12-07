@@ -8,7 +8,7 @@ import type {
   TutorResponse,
   ProvenConcept,
 } from "./types/tutor";
-import { ProofGate } from "./components/Proofgate";
+import { ProofGate } from "./components/proofgate/Proofgate";
 import { ErrorCard } from "./components/ErrorCard";
 import { TutorError, classifyError } from "./lib/error";
 
