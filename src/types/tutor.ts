@@ -38,6 +38,11 @@ export interface DebugWalkthrough {
   steps: DebugStep[];
 }
 
+export interface SecondaryIssue {
+  snippet: string;
+  summary: string;
+}
+
 export type DiagnosisStatus = "bug" | "suboptimal" | "optimal" | "unverifiable";
 
 export interface TutorResponse {
@@ -46,6 +51,7 @@ export interface TutorResponse {
   misconceptionTitle: string; // Short headline of the exact bug
   problematicSnippet: string; // The specific buggy line/condition from user's code
   explanation: string; // 3-4 sentence explanation (NO full code solution!)
+  additionalIssues: SecondaryIssue[];
   analogyExplanation: string;
   debugWalkthrough: DebugWalkthrough;
   proofGate: ProofQuestion[]; // Exactly 2 verification questions

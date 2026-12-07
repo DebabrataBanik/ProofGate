@@ -80,6 +80,26 @@ export const tutorJsonSchema = {
       description:
         "Clear 2-4 sentence explanation referencing the learner's exact variable names and tying directly to sampleInput, expectedOutput, and actualOutput. NEVER include corrected code.",
     },
+    additionalIssues: {
+      type: "array",
+      description:
+        "Any OTHER distinct functional bugs in the learner's code besides the primary bug (e.g., an extra off-by-one or wrong loop keyword). Return an empty array [] if there is only one bug or none. NEVER include corrected code.",
+      items: {
+        type: "object",
+        properties: {
+          snippet: {
+            type: "string",
+            description: "The exact 1-line snippet from the learner's code.",
+          },
+          summary: {
+            type: "string",
+            description:
+              "1 concise sentence explaining what this second issue breaks, without giving the fix.",
+          },
+        },
+        required: ["snippet", "summary"],
+      },
+    },
     analogyExplanation: {
       type: "string",
       description:
@@ -159,6 +179,7 @@ export const tutorJsonSchema = {
     "misconceptionTitle",
     "problematicSnippet",
     "explanation",
+    "additionalIssues",
     "analogyExplanation",
     "proofGate",
     "unlockedSolution",
@@ -182,6 +203,13 @@ export function isValidTutorResponse(data: unknown): data is TutorResponse {
     typeof d.debugWalkthrough?.actualOutput === "string" &&
     Array.isArray(d.debugWalkthrough?.steps);
 
+  const hasValidAdditionalIssues =
+    Array.isArray(d.additionalIssues) &&
+    d.additionalIssues.every(
+      (item) =>
+        typeof item?.snippet === "string" && typeof item?.summary === "string",
+    );
+
   const hasValidGate =
     Array.isArray(d.proofGate) &&
     d.proofGate.length > 0 &&
@@ -201,6 +229,7 @@ export function isValidTutorResponse(data: unknown): data is TutorResponse {
     typeof d.conceptName === "string" &&
     typeof d.explanation === "string" &&
     hasValidWalkthrough &&
+    hasValidAdditionalIssues &&
     hasValidGate &&
     typeof d.unlockedSolution?.optimalCode === "string"
   );

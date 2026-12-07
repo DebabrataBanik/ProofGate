@@ -78,6 +78,24 @@ export function DiagnosisView({ result, status }: DiagnosisViewProps) {
         {result.explanation}
       </p>
 
+      {result.additionalIssues.length > 0 && (
+        <div className="space-y-1 rounded-md border border-danger/25 bg-danger-soft/30 p-3">
+          <span className="block text-[10px] font-medium uppercase tracking-wide text-danger">
+            Other issues spotted ({result.additionalIssues.length})
+          </span>
+          <ul className="space-y-2">
+            {result.additionalIssues.map((issue, idx) => (
+              <li key={idx} className="space-y-1 text-xs">
+                <code className="block rounded bg-canvas px-2 py-1 font-mono text-ink">
+                  {issue.snippet}
+                </code>
+                <p className="text-ink-muted">{issue.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Collapsible Real-World Analogy (hidden when already optimal) */}
       {!isOptimal && (
         <div className="border-t border-line pt-3">
