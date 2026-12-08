@@ -1,4 +1,5 @@
 import type { ExplanationLanguage, TutorRequest } from "../types/tutor";
+import { formatCodeWithLineNumbers } from "./codeLines";
 
 export function buildSystemInstruction(language: ExplanationLanguage): string {
   const languageRule =
@@ -49,10 +50,7 @@ export function buildSystemInstruction(language: ExplanationLanguage): string {
 }
 
 export function buildUserPrompt(req: TutorRequest): string {
-  const numberedCode = req.userCode
-    .split("\n")
-    .map((line, index) => `${index + 1}:${line}`)
-    .join("\n");
+  const numberedCode = formatCodeWithLineNumbers(req.userCode);
 
   return [
     `Programming Language: ${req.codeLanguage}`,

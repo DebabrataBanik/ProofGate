@@ -12,6 +12,7 @@ import { Proofgate } from "./components/proofgate/Proofgate";
 import { ErrorCard } from "./components/ErrorCard";
 import { TutorError, classifyError } from "./lib/error";
 import { getMockTutorResponse } from "./data/mockResponse";
+import { CodeEditor } from "./components/CodeEditor";
 
 const CODE_LANGUAGES: CodeLanguage[] = [
   "Java",
@@ -233,7 +234,10 @@ export default function App() {
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-ink-muted">
+                <label
+                  htmlFor="stuck-code"
+                  className="text-xs font-medium text-ink-muted"
+                >
                   Your Stuck Code
                 </label>
                 <select
@@ -251,11 +255,10 @@ export default function App() {
                   ))}
                 </select>
               </div>
-              <textarea
-                rows={11}
+              <CodeEditor
+                id="stuck-code"
                 value={userCode}
-                onChange={(e) => setUserCode(e.target.value)}
-                className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-xs text-ink focus:border-accent focus:outline-none"
+                onChange={setUserCode}
                 placeholder="Paste your broken or stuck attempt..."
               />
             </div>
