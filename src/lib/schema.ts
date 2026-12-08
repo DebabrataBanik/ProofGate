@@ -163,12 +163,45 @@ export const tutorJsonSchema = {
           description:
             "One memorable rule of thumb the learner should remember next time.",
         },
+        relatedTopics: {
+          type: "array",
+          description:
+            "2 to 3 concise DSA topic or concept names to study further (e.g. 'Inclusive Binary Search', 'Loop Invariants'). Plain topic names only, no URLs.",
+          items: { type: "string" },
+        },
+        practiceProblems: {
+          type: "array",
+          description:
+            "2 to 3 classic, platform-agnostic DSA practice problem names that reinforce this pattern or bug. Plain names only, no URLs or site names.",
+          items: {
+            type: "object",
+            properties: {
+              title: {
+                type: "string",
+                description:
+                  "Standard problem name only (e.g. 'Search Insert Position').",
+              },
+              difficulty: {
+                type: "string",
+                enum: ["Easy", "Medium", "Hard"],
+              },
+              focus: {
+                type: "string",
+                description:
+                  "1 concise sentence on what invariant or edge case this problem drills.",
+              },
+            },
+            required: ["title", "difficulty", "focus"],
+          },
+        },
       },
       required: [
         "optimalCode",
         "timeComplexity",
         "spaceComplexity",
         "keyTakeaway",
+        "relatedTopics",
+        "practiceProblems",
       ],
     },
   },

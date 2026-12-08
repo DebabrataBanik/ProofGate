@@ -92,22 +92,31 @@ export function getMockTutorResponse(lang: ExplanationLanguage): TutorResponse {
     ],
     unlockedSolution: {
       optimalCode: `public int search(int[] nums, int target) {
-    int left = 0;
-    int right = nums.length - 1;
+            int left = 0;
+            int right = nums.length - 1;
 
-    while (left <= right) {
-        int mid = left + (right - left) / 2;
-        if (nums[mid] == target) return mid;
-        else if (nums[mid] < target) left = mid + 1;
-        else right = mid - 1;
-    }
-    return -1;
-}`,
+            while (left <= right) {
+                int mid = left + (right - left) / 2;
+                if (nums[mid] == target) return mid;
+                else if (nums[mid] < target) left = mid + 1;
+                else right = mid - 1;
+            }
+            return -1;
+        }`,
       timeComplexity: "O(log n)",
       spaceComplexity: "O(1)",
       keyTakeaway: isHinglish
         ? "Jab search space inclusive [left, right] ho, toh hamesha left <= right use karo."
         : "When using an inclusive [left, right] search space, always loop while left <= right.",
+      relatedTopics: ["Binary Search Boundaries", "Loop Invariants"],
+      practiceProblems: [
+        {
+          title: "Search Insert Position",
+          difficulty: "Easy",
+          focus:
+            "Drills inclusive binary search boundaries and handling elements that may not exist in the array.",
+        },
+      ],
     },
   };
 }

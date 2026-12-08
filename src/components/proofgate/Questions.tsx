@@ -85,7 +85,7 @@ export function Questions({
 
       {isLockedOut && (
         <div className="mt-3 flex items-center justify-between rounded-md border border-edited/40 bg-edited-soft px-3 py-2 text-xs text-edited">
-          <span>2 wrong guesses — review the walkthrough before retrying.</span>
+          <span>2 wrong guesses - review the walkthrough before retrying.</span>
           <button
             type="button"
             onClick={onReviewDiagnosis}

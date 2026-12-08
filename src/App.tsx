@@ -107,6 +107,8 @@ export default function App() {
       problemSummary,
       bugTitle: result?.misconceptionTitle,
       keyTakeaway: result?.unlockedSolution.keyTakeaway,
+      relatedTopics: result?.unlockedSolution.relatedTopics,
+      practiceProblems: result?.unlockedSolution.practiceProblems,
     };
 
     const updated = [newEntry, ...provenList];
@@ -419,6 +421,43 @@ export default function App() {
                                 <span>{item.keyTakeaway}</span>
                               </div>
                             )}
+                            {item.relatedTopics &&
+                              item.relatedTopics.length > 0 && (
+                                <div className="space-y-1">
+                                  <span className="font-medium text-ink-muted">
+                                    Topics:
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {item.relatedTopics.map((topic, idx) => (
+                                      <span
+                                        key={idx}
+                                        className="leading-none rounded-full border border-line bg-canvas px-2 py-1 text-[11px] text-ink"
+                                      >
+                                        {topic}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                            {item.practiceProblems &&
+                              item.practiceProblems.length > 0 && (
+                                <div className="space-y-1">
+                                  <span className="font-medium text-ink-muted">
+                                    Practice Next:
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {item.practiceProblems.map((prob, idx) => (
+                                      <span
+                                        key={idx}
+                                        className="leading-none rounded-full border border-line bg-canvas px-2 py-1 text-[11px] text-ink"
+                                      >
+                                        {prob.title}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                           </div>
                         )}
                       </details>

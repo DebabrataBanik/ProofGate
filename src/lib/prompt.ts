@@ -39,6 +39,7 @@ export function buildSystemInstruction(language: ExplanationLanguage): string {
     4. UNLOCKED SOLUTION:
       - Place the clean, idiomatic, production-quality optimal solution ONLY inside "unlockedSolution" (fixing the primary bug AND all "additionalIssues").
       - In "keyTakeaway", summarize the core rule of thumb covering the primary bug—and if "additionalIssues" is non-empty, weave in the invariant that prevents those secondary bugs too.
+      - In relatedTopics, list 2-3 concise DSA concepts/patterns to review next. In practiceProblems, suggest 1-2 classic platform-agnostic problem names that drill this exact invariant (plain text only, never URLs).
 
     CONSTRAINTS:
     - ANTI-HALLUCINATION: Every output and variable value in "debugWalkthrough", "explanation", and Question 1 MUST match literal line-by-line execution of the learner's code. If the code is incomplete, relies on missing external functions, or you cannot verify a failing trace with 100% certainty, do NOT guess or fabricate outputs—explicitly state in "explanation" what is missing or unverifiable and ask the learner to share a failing test case (input, expected output, actual output).

@@ -60,6 +60,8 @@ export interface TutorResponse {
     timeComplexity: string;
     spaceComplexity: string;
     keyTakeaway: string;
+    relatedTopics?: string[];
+    practiceProblems?: PracticeProblem[];
   };
 }
 
@@ -72,4 +74,12 @@ export interface ProvenConcept {
   problemSummary?: string;
   bugTitle?: string;
   keyTakeaway?: string;
+  relatedTopics?: string[];
+  practiceProblems?: PracticeProblem[];
+}
+
+export interface PracticeProblem {
+  title: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  focus: string;
 }
