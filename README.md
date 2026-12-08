@@ -110,17 +110,23 @@ Across the 3 built-in presets (_Binary Search_, _Sliding Window_, _Two Sum_) usi
    npm run build     # Production build
    ```
 
-## v2 Roadmap & Future Enhancements
+## Post-MVP Improvements (Shipped)
 
-Several improvements identified during MVP testing are scoped for post-hackathon iteration:
+- **Locked Stepper & Modular Right Panel:** Refactored the Proof Gate flow into modular components with forward-only step locking so learners cannot bypass verification checks.
+- **Honest Failure Modes & Multi-Bug Reporting:** Added an `unverifiable` status for incomplete snippets, secondary bug tracking (`additionalIssues`), and runtime schema validation (`isValidTutorResponse`) before rendering model output.
+- **Synced Line Numbers:** Shared line-numbering utility between the code editor gutter and prompt builder so AI line references stay aligned with the editor.
+- **Topics & Practice Suggestions:** Added platform-agnostic related concepts and follow-up problem names to the unlocked solution view and `localStorage` Proven Drawer (deliberately omitting generated URLs to avoid dead links).
+- **Resilient Error Handling & Offline Fallback:** Added HTTP status error classification, disabled hidden SDK retries, and wired an offline sample walkthrough fallback into `ErrorCard` when live API calls fail or hit rate limits.
+- **Unit Tests:** Added offline Vitest unit tests covering runtime schema validation and error classification alongside opt-in live prompt evals.
 
-- **Free-Text Written Explanations & Logic Prompts:** Upgrade the Proof Gate beyond MCQs to include open-ended trace walkthroughs and short logic-explanation prompts graded by a secondary Gemini evaluation turn.
-- **Interactive "Re-Trace with Custom Input":** Allow learners to supply their own failing test case to regenerate the step-by-step variable trace table on demand.
-- **Strict Forward-Only State Machine:** Enforce strict step gating across the stepper with a dedicated read-only review mode after unlocking.
-- **Related Practice & References:** Suggest 2–3 similar DSA problems and pattern references upon unlocking the solution so learners can immediately reinforce the concept.
-- **Full Responsive & Accessible UI Revamp:** Rebuild the interface for full responsiveness across mobile, tablet, and desktop viewports, with deeper accessibility polish and dedicated UI states for every loading, success, and error scenario.
-- **Session Persistence & Learning Analytics:** Persist in-progress diagnoses and trace tables so a page refresh doesn't lose active work, and expand `localStorage` Revision Cards into a full analytics dashboard tracking weak patterns and pass rates over time.
-- **Adaptive Multi-Turn Follow-Up Chat:** Use the Gemini Interactions API (`store: true` with `previous_interaction_id`) for contextual follow-up Q&A on the learner's bug.
+## Known Limitations & Future Enhancements
+
+ProofGate is intentionally scoped as a lightweight client-side DSA tutor without a backend execution sandbox:
+
+- **Responsive & Accessible UI Revamp (Next Up):** Refine layouts across mobile, tablet, and desktop viewports with deeper keyboard navigation, ARIA, and Lighthouse accessibility polish.
+- **Sandboxed Code Execution:** LLMs can occasionally mis-trace complex loops or nested state without executing code; true 100% trace accuracy would require a sandboxed runner backend.
+- **Server-Side API Proxy:** Currently deployed as a client-only free-tier demo using HTTP referrer restrictions and an offline sample fallback; a multi-user production deployment would proxy Gemini calls through a backend service with persistent rate limiting.
+- **Deeper Socratic Interactions:** Future iterations could expand beyond MCQs into graded free-text explanations, custom-input re-tracing, and multi-turn follow-up Q&A.
 
 ## License
 
