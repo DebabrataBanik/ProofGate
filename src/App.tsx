@@ -367,6 +367,7 @@ export default function App() {
                 key={`${result.status}-${result.misconceptionTitle}-${isSample}`}
                 result={result}
                 onProven={handleProven}
+                onReset={() => setResult(null)}
               />
             </div>
           )}
