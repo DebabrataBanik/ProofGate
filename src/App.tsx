@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Loader2, Sparkles, Award, X, Moon, Sun } from "lucide-react";
 import { PRESET_PROBLEMS } from "./data/presets";
 import { diagnoseCode } from "./lib/gemini";
@@ -86,6 +86,8 @@ export default function App() {
     userCode.trim() === samplePreset.userCode.trim();
 
   const handleLoadPreset = (presetId: string) => {
+    reqId.current++;
+    setLoading(false);
     const preset = PRESET_PROBLEMS.find((p) => p.id === presetId);
     if (!preset) return;
     setCodeLanguage(preset.codeLanguage);
@@ -143,8 +145,12 @@ export default function App() {
     ]);
   };
 
+  const reqId = useRef(0);
+
   const runDiagnosis = async () => {
     if (!problemStatement.trim() || !userCode.trim()) return;
+
+    const id = ++reqId.current; // this request's number
 
     setLoading(true);
     setError(null);
@@ -158,11 +164,11 @@ export default function App() {
         codeLanguage,
         explanationLanguage: explanationLang,
       });
-      setResult(data);
+      if (id === reqId.current) setResult(data); // ignore if a newer request exists
     } catch (err) {
-      setError(classifyError(err));
+      if (id === reqId.current) setError(classifyError(err));
     } finally {
-      setLoading(false);
+      if (id === reqId.current) setLoading(false);
     }
   };
 

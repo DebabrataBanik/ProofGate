@@ -20,6 +20,7 @@ export function Proofgate({ result, onProven, onReset }: ProofGateProps) {
   const [hasNotified, setHasNotified] = useState(false);
   const [strikes, setStrikes] = useState<Record<string, number>>({});
   const [totalMistakes, setTotalMistakes] = useState(0);
+  const [hintUsed, setHintUsed] = useState(false);
 
   // Bail out cleanly when code cannot be verified — never show guessed traces or quizzes
   if (result.status === "unverifiable") {
@@ -85,8 +86,7 @@ export function Proofgate({ result, onProven, onReset }: ProofGateProps) {
     );
     if (allPassed && !hasNotified) {
       setHasNotified(true);
-      const usedAnyHint = Object.values(showHint).some(Boolean);
-      const tier = totalMistakes === 0 && !usedAnyHint ? "clean" : "guided";
+      const tier = totalMistakes === 0 && !hintUsed ? "clean" : "guided";
       onProven(result.conceptName, tier);
     }
   };
@@ -141,12 +141,13 @@ export function Proofgate({ result, onProven, onReset }: ProofGateProps) {
             selectedOption={selected[currentQuestion.id]}
             strikes={strikes[currentQuestion.id] ?? 0}
             showHint={Boolean(showHint[currentQuestion.id])}
-            onToggleHint={() =>
+            onToggleHint={() => {
+              setHintUsed(true);
               setShowHint((prev) => ({
                 ...prev,
                 [currentQuestion.id]: !prev[currentQuestion.id],
-              }))
-            }
+              }));
+            }}
             onSelect={(optIdx) => handleSelect(currentQuestion.id, optIdx)}
             onReviewDiagnosis={() => handleReviewDiagnosis(currentQuestion.id)}
           />
