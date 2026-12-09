@@ -59,28 +59,30 @@ export function ErrorCard({
             {error.userMessage}
           </p>
 
-          {error.retryable && (
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={retrying}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:bg-accent-strong disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${retrying ? "animate-spin" : ""}`}
-              />
-              {retrying ? "Retrying..." : "Try Again"}
-            </button>
-          )}
-          {onLoadSample && (
-            <button
-              type="button"
-              onClick={onLoadSample}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
-            >
-              {sampleLabel ?? "View Sample Walkthrough"}
-            </button>
-          )}
+          <div className="mt-2 flex items-center gap-2">
+            {error.retryable && (
+              <button
+                type="button"
+                onClick={onRetry}
+                disabled={retrying}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:bg-accent-strong disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${retrying ? "animate-spin" : ""}`}
+                />
+                {retrying ? "Retrying..." : "Try Again"}
+              </button>
+            )}
+            {onLoadSample && (
+              <button
+                type="button"
+                onClick={onLoadSample}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+              >
+                {sampleLabel ?? "View Sample Walkthrough"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
