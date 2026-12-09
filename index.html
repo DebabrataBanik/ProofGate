@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      try {
+        var t = localStorage.getItem("proofgate_theme_v1");
+        var dark = t
+          ? t === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", dark);
+      } catch (e) {}
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -26,7 +35,7 @@
     <link rel="apple-touch-icon" href="/favicon_io/apple-touch-icon.png" />
     <meta
       name="theme-color"
-      content="#7fb88a"
+      content="#1a1917"
       media="(prefers-color-scheme: dark)"
     />
     <meta
