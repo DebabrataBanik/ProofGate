@@ -1,4 +1,5 @@
 import type { TutorResponse } from "../../types/tutor";
+import { CodeBlock } from "../CodeBlock";
 
 interface SolutionViewProps {
   solution: TutorResponse["unlockedSolution"];
@@ -17,9 +18,7 @@ export function SolutionView({ solution }: SolutionViewProps) {
         </div>
       </div>
 
-      <pre className="overflow-x-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs text-ink">
-        {solution.optimalCode}
-      </pre>
+      <CodeBlock code={solution.optimalCode} />
 
       <p className="text-xs leading-relaxed text-ink">
         <strong>Key Takeaway:</strong> {solution.keyTakeaway}

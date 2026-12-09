@@ -154,7 +154,7 @@ export const tutorJsonSchema = {
         optimalCode: {
           type: "string",
           description:
-            "Clean, idiomatic optimal code in the user’s chosen programming language.",
+            "Clean, idiomatic optimal code in the user's chosen programming language. Use real line breaks and 4-space indentation, one statement per line. Do not escape newlines. No markdown fences.",
         },
         timeComplexity: { type: "string", description: "e.g. O(log n)" },
         spaceComplexity: { type: "string", description: "e.g. O(1)" },
