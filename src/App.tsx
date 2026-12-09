@@ -22,6 +22,9 @@ const CODE_LANGUAGES: CodeLanguage[] = [
   "Python",
 ];
 
+const THEME_KEY = "proofgate_theme_v1";
+const STORAGE_KEY = "proofgate_proven_v1";
+
 export default function App() {
   const [explanationLang, setExplanationLang] =
     useState<ExplanationLanguage>("english");
@@ -35,10 +38,13 @@ export default function App() {
   const [error, setError] = useState<TutorError | null>(null);
   const [result, setResult] = useState<TutorResponse | null>(null);
 
-  const THEME_KEY = "proofgate_theme_v1";
   const [theme, setTheme] = useState<"light" | "dark">(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") return saved;
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    } catch {
+      /* storage blocked */
+    }
     return window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
@@ -46,18 +52,31 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem(THEME_KEY, theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* ignore */
+    }
   }, [theme]);
 
-  const STORAGE_KEY = "proofgate_proven_v1";
   const [provenList, setProvenList] = useState<ProvenConcept[]>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as ProvenConcept[]) : [];
+      const parsed: unknown = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) ?? "[]",
+      );
+      return Array.isArray(parsed) ? (parsed as ProvenConcept[]) : [];
     } catch {
       return [];
     }
   });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(provenList));
+    } catch {
+      /* ignore */
+    }
+  }, [provenList]);
 
   const [isSample, setIsSample] = useState(false);
 
@@ -92,6 +111,8 @@ export default function App() {
   const [showDrawer, setShowDrawer] = useState(false);
 
   const handleProven = (conceptName: string, tier: "clean" | "guided") => {
+    if (isSample) return;
+
     const cleanProblem = problemStatement.trim().replace(/\s+/g, " ");
     const problemSummary =
       cleanProblem.length > 100
@@ -111,9 +132,15 @@ export default function App() {
       practiceProblems: result?.unlockedSolution.practiceProblems,
     };
 
-    const updated = [newEntry, ...provenList];
-    setProvenList(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    setProvenList((prev) => [
+      newEntry,
+      ...prev.filter(
+        (p) =>
+          !(
+            p.conceptName === conceptName && p.problemSummary === problemSummary
+          ),
+      ),
+    ]);
   };
 
   const runDiagnosis = async () => {
@@ -311,6 +338,17 @@ export default function App() {
             </div>
           )}
 
+          {loading && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex h-full flex-col items-center justify-center gap-2 text-ink-muted"
+            >
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <p className="text-xs">Tracing your code…</p>
+            </div>
+          )}
+
           {result && (
             <div className="flex h-full flex-col space-y-3">
               {isSample && (
@@ -339,10 +377,7 @@ export default function App() {
                   {provenList.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setProvenList([]);
-                        localStorage.removeItem(STORAGE_KEY);
-                      }}
+                      onClick={() => setProvenList([])}
                       className="text-xs text-ink-muted transition hover:text-danger"
                     >
                       Clear all

@@ -65,7 +65,7 @@ export function DiagnosisView({ result, status }: DiagnosisViewProps) {
 
       {result.problematicSnippet && (
         <div className="space-y-1">
-          <span className="text-[10px] font-medium uppercase tracking-wide text-ink-muted">
+          <span className="block text-[10px] font-medium uppercase tracking-wide text-ink-muted">
             {ui.snippetHeading}
           </span>
           <pre className="overflow-x-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs text-ink">
