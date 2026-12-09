@@ -172,7 +172,7 @@ export const tutorJsonSchema = {
         practiceProblems: {
           type: "array",
           description:
-            "2 to 3 classic, platform-agnostic DSA practice problem names that reinforce this pattern or bug. Plain names only, no URLs or site names.",
+            "1 to 2 classic, platform-agnostic DSA practice problem names that reinforce this pattern or bug. Plain names only, no URLs or site names.",
           items: {
             type: "object",
             properties: {
@@ -245,16 +245,16 @@ export function isValidTutorResponse(data: unknown): data is TutorResponse {
 
   const hasValidGate =
     Array.isArray(d.proofGate) &&
-    d.proofGate.length > 0 &&
+    d.proofGate.length === 2 &&
     d.proofGate.every(
       (q) =>
         typeof q?.id === "string" &&
         typeof q?.question === "string" &&
         Array.isArray(q?.options) &&
-        q.options.length > 0 &&
+        q.options.length === 4 &&
         typeof q?.correctIndex === "number" &&
         q.correctIndex >= 0 &&
-        q.correctIndex < q.options.length,
+        q.correctIndex < 4,
     );
 
   return (
@@ -264,6 +264,7 @@ export function isValidTutorResponse(data: unknown): data is TutorResponse {
     hasValidWalkthrough &&
     hasValidAdditionalIssues &&
     hasValidGate &&
-    typeof d.unlockedSolution?.optimalCode === "string"
+    typeof d.unlockedSolution?.optimalCode === "string" &&
+    typeof d.unlockedSolution?.keyTakeaway === "string"
   );
 }

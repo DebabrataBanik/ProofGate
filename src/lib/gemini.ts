@@ -92,7 +92,7 @@ export async function diagnoseCode(req: TutorRequest): Promise<TutorResponse> {
             },
             store: false,
           },
-          { maxRetries: 1 },
+          { maxRetries: 0 },
         ),
         REQUEST_TIMEOUT_MS,
       );
@@ -131,7 +131,7 @@ export async function diagnoseCode(req: TutorRequest): Promise<TutorResponse> {
         });
       }
 
-      responseCache.set(cacheKey, parsed);
+      if (parsed.status !== "unverifiable") responseCache.set(cacheKey, parsed);
       return parsed;
     } catch (err) {
       const tutorErr = classifyError(err);
