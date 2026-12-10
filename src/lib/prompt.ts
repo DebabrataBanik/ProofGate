@@ -1,5 +1,5 @@
 import type { ExplanationLanguage, TutorRequest } from "../types/tutor";
-import { formatCodeWithLineNumbers } from "./codeLines";
+import { formatCodeWithLineNumbers } from "./codeLines.js";
 
 export function buildSystemInstruction(language: ExplanationLanguage): string {
   const languageRule =
