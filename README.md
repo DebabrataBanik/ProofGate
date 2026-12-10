@@ -41,6 +41,7 @@ Browser ── POST /api/diagnose ──> Vercel Function ──> Gemini (struct
 
 ### Design Decisions
 
+- **Relevance check.** The model first states what the code computes, and the server rejects the request as `unverifiable` when that doesn't match the problem statement, so it never diagnoses code against a problem it wasn't written for.
 - **Trace before diagnosis.** The response schema lists `debugWalkthrough` first, so the model executes the learner's code step by step before it classifies the bug.
 - **`unverifiable` status.** If the code cannot be traced with certainty, the model says so instead of inventing a trace.
 - **Runtime validation.** Model output is checked against the expected shape before it renders.
@@ -80,7 +81,7 @@ Measured against `https://proofgate-ai.vercel.app/` in Chrome Incognito:
 
 | Metric             | Score / Value | Notes                                                           |
 | ------------------ | ------------- | --------------------------------------------------------------- |
-| **Performance**    | **98**        | FCP `0.9s`, LCP `0.9s`, Speed Index `0.9s`, TBT `0 ms`, CLS `0` |
+| **Performance**    | **100**       | FCP `0.5s`, LCP `0.5s`, Speed Index `0.5s`, TBT `0 ms`, CLS `0` |
 | **Accessibility**  | **95**        | Accessible labels on language and preset dropdowns              |
 | **Best Practices** | **100**       | Zero console errors or deprecated APIs                          |
 | **SEO**            | **100**       | Valid `robots.txt`, canonical URL, and Open Graph metadata      |
@@ -89,7 +90,8 @@ Measured against `https://proofgate-ai.vercel.app/` in Chrome Incognito:
 
 Across the 3 built-in presets (_Binary Search_, _Sliding Window_, _Two Sum_) using structured JSON output (`gemini-3.5-flash-lite` with fallback to `gemini-3.1-flash-lite`):
 
-- **Observed response times:** `3.7s`, `4.3s`, and `3.8s`
+- **Observed response times:** `4.4s`, `4.7s`, and `4s`
+- Includes the server proxy hop; the first request after idle time is slower due to a function cold start.
 - **Caching:** Repeated identical diagnoses resolve instantly via an in-memory response cache.
 - **Variance:** End-to-end latency fluctuates based on Gemini API load (time of day) and output token length.
 
