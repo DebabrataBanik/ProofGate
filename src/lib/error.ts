@@ -15,6 +15,7 @@ export class TutorError extends Error {
   readonly title: string;
   readonly userMessage: string;
   readonly retryable: boolean;
+  cause?: unknown;
 
   constructor(params: {
     code: TutorErrorCode;

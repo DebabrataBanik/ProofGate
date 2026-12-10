@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import type { TutorRequest, TutorResponse } from "../src/types/tutor";
+import type { TutorRequest, TutorResponse } from "../src/types/tutor.js";
 import { TutorError, classifyError } from "../src/lib/error.js";
 import { buildSystemInstruction, buildUserPrompt } from "../src/lib/prompt.js";
 import { tutorJsonSchema, isValidTutorResponse } from "../src/lib/schema.js";

@@ -1,4 +1,4 @@
-import type { TutorResponse } from "../types/tutor";
+import type { TutorResponse } from "../types/tutor.ts";
 
 export const tutorJsonSchema = {
   type: "object",

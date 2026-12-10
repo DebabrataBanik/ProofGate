@@ -1,4 +1,4 @@
-import type { ExplanationLanguage, TutorRequest } from "../types/tutor";
+import type { ExplanationLanguage, TutorRequest } from "../types/tutor.js";
 import { formatCodeWithLineNumbers } from "./codeLines.js";
 
 export function buildSystemInstruction(language: ExplanationLanguage): string {

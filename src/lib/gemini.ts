@@ -1,4 +1,4 @@
-import type { TutorRequest, TutorResponse } from "../types/tutor";
+import type { TutorRequest, TutorResponse } from "../types/tutor.js";
 import { getMockTutorResponse } from "../data/mockResponse";
 import { TutorError, classifyError, type TutorErrorCode } from "./error";
 

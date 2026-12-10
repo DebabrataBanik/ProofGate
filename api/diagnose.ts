@@ -1,4 +1,4 @@
-import type { CodeLanguage, ExplanationLanguage } from "../src/types/tutor";
+import type { CodeLanguage, ExplanationLanguage } from "../src/types/tutor.js";
 import { diagnose } from "../server/diagnose.js";
 import { classifyError, type TutorErrorCode } from "../src/lib/error.js";
 
