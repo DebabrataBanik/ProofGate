@@ -65,7 +65,7 @@ export function classifyError(err: unknown): TutorError {
       code: "AUTH",
       title: "API Configuration Error",
       userMessage:
-        "Your Gemini API key is missing, invalid, or lacks permission. Check VITE_GEMINI_API_KEY in .env.local.",
+        "The server could not authenticate with Gemini. Please try again later.",
       retryable: false,
       cause: err,
     });
