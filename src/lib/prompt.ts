@@ -18,6 +18,7 @@ export function buildSystemInstruction(language: ExplanationLanguage): string {
     1. LITERAL TRACE BEFORE DIAGNOSIS:
       - Read the learner's EXACT code as written. Do not assume missing branches, resets, or helper logic that are not present in the code.
       - Test their code mentally on the SMALLEST possible edge/counterexample input (typically 2 to 5 elements or characters) to check if it fails.
+      - Before concluding, check each loop's iteration count and index range against the problem statement, and choose a sample input where the first and last iteration affect the output.
 
     2. CLASSIFY & DIAGNOSE (PICK EXACTLY ONE CASE):
       - Case A — Fundamentally Broken Approach (status="bug"):
