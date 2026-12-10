@@ -15,6 +15,8 @@ export function buildSystemInstruction(language: ExplanationLanguage): string {
     A learner is solving a coding problem and has shared the problem statement along with their own code attempt. Their code may have a fundamentally broken strategy, one or more logic bugs, a suboptimal time/space complexity, or it may already be correct and optimal.
 
     TASK (EVALUATE IN STRICT PRIORITY ORDER):
+    0. RELEVANCE CHECK:
+      - Fill "codeIntent" from the code alone, then compare it with the problem statement. If the code solves a different problem than the one stated, set "matchesProblem" to false. Never diagnose code against a problem it was not written for, and never assume the problem statement is a typo for the problem the code seems to solve.
     1. LITERAL TRACE BEFORE DIAGNOSIS:
       - Read the learner's EXACT code as written. Do not assume missing branches, resets, or helper logic that are not present in the code.
       - Test their code mentally on the SMALLEST possible edge/counterexample input (typically 2 to 5 elements or characters) to check if it fails.

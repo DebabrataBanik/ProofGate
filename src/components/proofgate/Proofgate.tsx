@@ -34,9 +34,9 @@ export function Proofgate({ result, onProven, onReset }: ProofGateProps) {
           {result.explanation}
         </p>
         <p className="rounded-md bg-canvas px-3 py-2 text-xs text-ink-muted">
-          Tip: Paste the full self-contained function or include a failing test
-          case (Input, Expected Output, Your Output) so ProofGate can trace it
-          accurately.
+          Tip: Make sure the problem statement matches your code, and paste the
+          full self-contained function. A failing test case (Input, Expected
+          Output, Your Output) also helps.
         </p>
         {onReset && (
           <button

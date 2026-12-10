@@ -4,6 +4,16 @@ export const tutorJsonSchema = {
   type: "object",
   properties: {
     // 1. TRACE FIRST so Gemini executes the code BEFORE writing the diagnosis
+    codeIntent: {
+      type: "string",
+      description:
+        "A short phrase (under 20 words) describing what the code computes, for example 'the index of a target in a sorted array, or -1'. Base it only on reading the learner's code: its input and what it returns. Do not use the problem statement here.",
+    },
+    matchesProblem: {
+      type: "boolean",
+      description:
+        "false only if the code takes a different kind of input, returns a different kind of result, or does an unrelated task compared to the problem statement. A wrong, partial, or inefficient attempt at the stated problem is still true.",
+    },
     debugWalkthrough: {
       type: "object",
       description:
@@ -206,6 +216,8 @@ export const tutorJsonSchema = {
     },
   },
   required: [
+    "codeIntent",
+    "matchesProblem",
     "debugWalkthrough",
     "status",
     "conceptName",

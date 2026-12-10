@@ -102,6 +102,27 @@ export async function diagnose(req: TutorRequest): Promise<TutorResponse> {
         });
       }
 
+      const draft = parsed as {
+        matchesProblem?: unknown;
+        codeIntent?: unknown;
+      } | null;
+      if (
+        draft?.matchesProblem === false &&
+        typeof draft.codeIntent === "string"
+      ) {
+        const intent = draft.codeIntent
+          .trim()
+          .replace(
+            /^(the|your) code (computes|does|returns|finds|implements)\s+/i,
+            "",
+          )
+          .replace(/\.$/, "");
+        return {
+          status: "unverifiable",
+          explanation: `Your code appears to do this: ${intent}. The problem statement asks for something different. Check that the problem and the code belong together, then diagnose again.`,
+        } as TutorResponse;
+      }
+
       if (!isValidTutorResponse(parsed)) {
         throw new TutorError({
           code: "INVALID_RESPONSE",

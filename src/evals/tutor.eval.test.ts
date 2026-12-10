@@ -43,6 +43,16 @@ describe("ProofGate Tutor Evals", () => {
 
   // Live Gemini evals — run via `npm run eval`
   describe.skipIf(!isLive)("Live Gemini Prompt Evals", () => {
+    it("flags code that does not match the problem statement", async () => {
+      const res = await diagnose({
+        problemStatement: "Find the max integer element in the array.",
+        userCode: PRESET_PROBLEMS[1].userCode,
+        codeLanguage: "JavaScript",
+        explanationLanguage: "english",
+      });
+      expect(res.status).toBe("unverifiable");
+    }, 60000);
+
     it("catches Binary Search off-by-one bug without spoiling", async () => {
       const res = await diagnose({
         problemStatement: PRESET_PROBLEMS[0].problemStatement,
